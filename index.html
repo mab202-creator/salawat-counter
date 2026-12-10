@@ -332,6 +332,15 @@
                 يبدأ اليوم الشرعي الجديد ويُصفّر العدّاد اليومي تلقائياً عند <strong>وقت أذان المغرب</strong>، وتُحفظ حصيلة كل يوم في الأرشيف. كما يتحول التطبيق تلقائياً لـ <strong>ثيم يوم الجمعة</strong> من أذان مغرب الخميس وحتى أذان مغرب الجمعة.
             </div>
 
+                <div id="adminAuthPanel" class="space-y-2.5 bg-ivory-50 border border-gold-500/25 rounded-2xl p-3.5">
+                    <p class="text-xs font-extrabold text-emerald-950">تسجيل دخول المشرف</p>
+                    <input type="email" id="adminEmailInput" autocomplete="username" placeholder="البريد الإلكتروني لحساب المشرف" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-sm">
+                    <input type="password" id="adminPasswordInput" autocomplete="current-password" placeholder="كلمة مرور حساب المشرف" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-sm">
+                    <button type="button" id="adminLoginBtn" class="w-full py-2.5 rounded-xl bg-emerald-800 text-white font-bold text-sm">دخول المشرف</button>
+                    <button type="button" id="adminLogoutBtn" class="hidden w-full py-2 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold">تسجيل الخروج</button>
+                    <p id="adminAuthHint" class="text-[11px] text-gray-500">استخدم البريد وكلمة المرور اللذين أنشأتهما في Supabase Authentication.</p>
+                </div>
+                <div id="adminControls" class="hidden">
             <div class="space-y-4">
                 <div>
                     <label class="block text-xs font-extrabold text-emerald-950 mb-1.5">
@@ -382,16 +391,6 @@
                     </div>
                 </div>
 
-                <div>
-                    <label for="adminPinInput" class="block text-xs font-extrabold text-emerald-950 mb-1" id="adminPinLabel">
-                        رمز المشرف (للحماية)
-                    </label>
-                    <input type="password" id="adminPinInput" maxlength="20" placeholder="أدخل رمز المشرف..."
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm">
-                    <p id="adminPinHint" class="text-[11px] text-gray-500 mt-1">
-                        عند الحفظ لأول مرة، سيتم اعتماد هذا الرمز لحماية الإعدادات والتصفير اليدوي.
-                    </p>
-                </div>
 
                 <button type="button" id="saveScheduleSettingsBtn"
                     class="w-full py-3 px-4 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm transition-colors cursor-pointer">
@@ -409,6 +408,7 @@
                     تصفير عدّاد اليوم الآن وحفظه في الأرشيف
                 </button>
             </div>
+                </div>
         </div>
     </div>
 
@@ -434,7 +434,6 @@
             config: {
                 maghribHour: 17,
                 maghribMinute: 30,
-                adminPin: null,
                 enableQuickAdd: true,
                 enableCustomInput: true
             }
@@ -493,8 +492,15 @@
         const maghribMinuteSelect = document.getElementById('maghribMinuteSelect');
         const enableQuickAddToggle = document.getElementById('enableQuickAddToggle');
         const enableCustomInputToggle = document.getElementById('enableCustomInputToggle');
-        const adminPinInput = document.getElementById('adminPinInput');
-        const adminPinHint = document.getElementById('adminPinHint');
+        const adminEmailInput = document.getElementById('adminEmailInput');
+        const adminPasswordInput = document.getElementById('adminPasswordInput');
+        const adminLoginBtn = document.getElementById('adminLoginBtn');
+        const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+        const adminAuthPanel = document.getElementById('adminAuthPanel');
+        const adminControls = document.getElementById('adminControls');
+        const adminAuthHint = document.getElementById('adminAuthHint');
+        let isSalawatAdmin = false;
+        let adminCycleOffset = 0;
         const saveScheduleSettingsBtn = document.getElementById('saveScheduleSettingsBtn');
         const manualResetNowBtn = document.getElementById('manualResetNowBtn');
 
@@ -632,7 +638,36 @@
             : null;
 
         function getSharedCycleId(now = new Date()) {
-            return getCycleData(now).cycleId;
+            const base = getCycleData(now).cycleId;
+            return adminCycleOffset > 0 ? `${base}-m${adminCycleOffset}` : base;
+        }
+
+        async function loadSharedSettings() {
+            if (!supabaseClient) return;
+            const { data, error } = await supabaseClient.rpc('get_salawat_settings');
+            if (error) throw error;
+            const row = Array.isArray(data) ? data[0] : data;
+            if (!row) return;
+            state.config.maghribHour = Number(row.maghrib_hour);
+            state.config.maghribMinute = Number(row.maghrib_minute);
+            state.config.enableQuickAdd = Boolean(row.enable_quick_add);
+            state.config.enableCustomInput = Boolean(row.enable_custom_input);
+            adminCycleOffset = Number(row.manual_offset || 0);
+            updateUI();
+        }
+
+        async function refreshAdminStatus() {
+            if (!supabaseClient) return;
+            const { data: sessionData } = await supabaseClient.auth.getSession();
+            const session = sessionData?.session;
+            if (!session) { isSalawatAdmin = false; adminAuthPanel.classList.remove('hidden'); adminControls.classList.add('hidden'); adminLogoutBtn.classList.add('hidden'); return; }
+            const { data, error } = await supabaseClient.rpc('is_salawat_admin');
+            isSalawatAdmin = !error && data === true;
+            adminAuthPanel.classList.toggle('hidden', isSalawatAdmin);
+            adminControls.classList.toggle('hidden', !isSalawatAdmin);
+            adminLogoutBtn.classList.toggle('hidden', !isSalawatAdmin);
+            adminAuthHint.textContent = isSalawatAdmin ? 'تم التحقق من صلاحية حساب المشرف.' : 'هذا الحساب غير مسجل ضمن المشرفين المصرح لهم.';
+            if (!isSalawatAdmin) await supabaseClient.auth.signOut();
         }
 
         async function refreshSharedState() {
@@ -800,21 +835,15 @@
             saveState();
         }
 
-        function openAdminModal() {
+        async function openAdminModal() {
             maghribHourSelect.value = String(state.config.maghribHour ?? 17);
             maghribMinuteSelect.value = String(state.config.maghribMinute ?? 30);
             enableQuickAddToggle.checked = Boolean(state.config.enableQuickAdd);
             enableCustomInputToggle.checked = Boolean(state.config.enableCustomInput);
-            adminPinInput.value = '';
-
-            if (state.config.adminPin) {
-                adminPinHint.textContent = 'أدخل رمز المشرف المعتمد سابقاً لحفظ التعديلات أو التصفير.';
-            } else {
-                adminPinHint.textContent = 'عند الحفظ لأول مرة، سيتم اعتماد هذا الرمز لحماية الإعدادات والتصفير اليدوي.';
-            }
-
+            adminPasswordInput.value = '';
             adminModal.classList.remove('hidden');
             adminModal.classList.add('flex');
+            await refreshAdminStatus();
         }
 
         function closeAdminModal() {
@@ -822,24 +851,29 @@
             adminModal.classList.remove('flex');
         }
 
-        function verifyAdminPin() {
-            const entered = adminPinInput.value.trim();
-            if (!state.config.adminPin) {
-                if (!entered) {
-                    showToast('يرجى إدخال رمز مشرف أولاً لاعتماده');
-                    adminPinInput.focus();
-                    return false;
-                }
-                state.config.adminPin = entered;
-                return true;
-            }
-            if (entered !== state.config.adminPin) {
-                showToast('رمز المشرف غير صحيح');
-                adminPinInput.focus();
-                return false;
-            }
-            return true;
+        async function signInAdmin() {
+            if (!supabaseClient) { showToast('تعذر الاتصال بقاعدة البيانات'); return; }
+            const email = adminEmailInput.value.trim();
+            const password = adminPasswordInput.value;
+            if (!email || !password) { showToast('أدخل البريد الإلكتروني وكلمة المرور'); return; }
+            adminLoginBtn.disabled = true;
+            try {
+                const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                await refreshAdminStatus();
+                if (isSalawatAdmin) { adminPasswordInput.value = ''; await loadSharedSettings(); showToast('تم تسجيل دخول المشرف بنجاح'); }
+                else showToast('هذا الحساب لا يملك صلاحية المشرف');
+            } catch (e) { console.error(e); showToast('فشل تسجيل الدخول؛ تحقق من البريد وكلمة المرور'); }
+            finally { adminLoginBtn.disabled = false; }
         }
+
+        adminLoginBtn.addEventListener('click', signInAdmin);
+        adminLogoutBtn.addEventListener('click', async () => {
+            await supabaseClient.auth.signOut();
+            await refreshAdminStatus();
+            showToast('تم تسجيل خروج المشرف');
+        });
+        if (supabaseClient) supabaseClient.auth.onAuthStateChange(() => { setTimeout(() => refreshAdminStatus(), 0); });
 
         // ربط الأحداث
         toggleFridayPreviewBtn.addEventListener('click', () => {
@@ -949,53 +983,45 @@
             currentDayPanel.classList.add('hidden');
         });
 
-        saveScheduleSettingsBtn.addEventListener('click', () => {
-            showToast('إعدادات المغرب المشتركة ستُفعّل من لوحة المشرف الآمنة بعد إعدادها');
-            return;
-            if (!verifyAdminPin()) return;
-
-            state.config.maghribHour = parseInt(maghribHourSelect.value, 10);
-            state.config.maghribMinute = parseInt(maghribMinuteSelect.value, 10);
-            state.config.enableQuickAdd = enableQuickAddToggle.checked;
-            state.config.enableCustomInput = enableCustomInputToggle.checked;
-
-            saveState();
-            updateUI();
-            closeAdminModal();
-            showToast('تم حفظ إعدادات أذان المغرب بنجاح');
+        saveScheduleSettingsBtn.addEventListener('click', async () => {
+            if (!isSalawatAdmin) { showToast('سجّل دخول المشرف أولاً'); return; }
+            saveScheduleSettingsBtn.disabled = true;
+            try {
+                const { error } = await supabaseClient.rpc('admin_save_salawat_settings', {
+                    p_maghrib_hour: parseInt(maghribHourSelect.value, 10),
+                    p_maghrib_minute: parseInt(maghribMinuteSelect.value, 10),
+                    p_enable_quick_add: enableQuickAddToggle.checked,
+                    p_enable_custom_input: enableCustomInputToggle.checked
+                });
+                if (error) throw error;
+                await loadSharedSettings();
+                await refreshSharedState();
+                closeAdminModal();
+                showToast('تم حفظ الإعدادات المشتركة بنجاح');
+            } catch (e) { console.error(e); showToast('تعذر حفظ الإعدادات؛ تحقق من إعداد SQL'); }
+            finally { saveScheduleSettingsBtn.disabled = false; }
         });
 
-        manualResetNowBtn.addEventListener('click', () => {
-            showToast('التصفير اليدوي يحتاج صلاحية مشرف آمنة على الخادم');
-            return;
-            if (!verifyAdminPin()) return;
-
-            if (state.currentDayTotal > 0 || state.contributions.length > 0) {
-                state.archive.unshift({
-                    cycleId: state.cycleId || 'manual',
-                    label: currentIslamicDateLabel.textContent || 'يوم سابق',
-                    total: state.currentDayTotal,
-                    participants: state.contributions.length,
-                    savedAt: new Date().toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' })
-                });
-                if (state.archive.length > 30) state.archive = state.archive.slice(0, 30);
-            }
-
-            state.manualOffset = (Number(state.manualOffset) || 0) + 1;
-            state.currentDayTotal = 0;
-            state.contributions = [];
-            state.cycleId = '';
-
-            saveState();
-            updateUI();
-            closeAdminModal();
-            showToast('تم تصفير عدّاد اليوم وحفظه في الأرشيف');
+        manualResetNowBtn.addEventListener('click', async () => {
+            if (!isSalawatAdmin) { showToast('سجّل دخول المشرف أولاً'); return; }
+            if (!confirm('هل تريد بدء دورة جديدة الآن مع الاحتفاظ بحصيلة الدورة الحالية في الأرشيف؟')) return;
+            manualResetNowBtn.disabled = true;
+            try {
+                const { data, error } = await supabaseClient.rpc('admin_reset_salawat_cycle');
+                if (error) throw error;
+                adminCycleOffset = Number(data || 0);
+                await refreshSharedState();
+                closeAdminModal();
+                showToast('بدأت دورة جديدة، وحُفظت الدورة السابقة في الأرشيف');
+            } catch (e) { console.error(e); showToast('تعذر التصفير؛ تحقق من صلاحية المشرف وإعداد SQL'); }
+            finally { manualResetNowBtn.disabled = false; }
         });
 
         // التشغيل الفوري
         populateMinuteSelect();
         loadState();
         updateUI();
+        loadSharedSettings().then(refreshSharedState).catch(e => { console.error(e); showToast('تعذر تحميل إعدادات الموقع المشتركة'); });
         connectRealtime();
         setInterval(() => {
             const cycleInfo = getCycleData(new Date());
