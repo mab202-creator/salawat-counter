@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عدّاد الصلاة على النبي ﷺ</title>
+    <!-- تحميل خط تجوال وكايرو من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        serif: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        ivory: {
+                            50: '#FDFCF8',
+                            100: '#F8F5EC',
+                            200: '#EFE9D8',
+                        },
+                        gold: {
+                            300: '#F3D06B',
+                            400: '#E5B943',
+                            500: '#C8962E',
+                            600: '#A6781E',
+                            700: '#825B12',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* حركات وتأثيرات مخصصة */
+        @keyframes rippleExpand {
+            0% {
+                transform: scale(0.95);
+                opacity: 0.75;
+            }
+            100% {
+                transform: scale(1.38);
+                opacity: 0;
+            }
+        }
+        .ripple-ring {
+            animation: rippleExpand 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes floatGlow {
+            0%, 100% {
+                box-shadow: 0 0 28px rgba(229, 185, 67, 0.32), inset 0 0 18px rgba(243, 208, 107, 0.15);
+            }
+            50% {
+                box-shadow: 0 0 46px rgba(243, 208, 107, 0.58), inset 0 0 28px rgba(243, 208, 107, 0.28);
+            }
+        }
+
+        @keyframes shimmerGold {
+            0% { background-position: 200% center; }
+            100% { background-position: -200% center; }
+        }
+
+        /* زخرفة هندسية إسلامية ناعمة للخلفية */
+        .islamic-pattern-normal {
+            background-color: #F8F5EC;
+            background-image: radial-gradient(rgba(6, 78, 59, 0.06) 1px, transparent 1px),
+                              radial-gradient(rgba(200, 150, 46, 0.06) 1px, #F8F5EC 1px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+        }
+
+        /* ثيم يوم الجمعة المبارك (ذهبي وزمردي ملكي) */
+        body.friday-theme {
+            background-color: #042F24;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(229, 185, 67, 0.22) 0%, transparent 55%),
+                repeating-linear-gradient(45deg, rgba(243, 208, 107, 0.04) 0px, rgba(243, 208, 107, 0.04) 2px, transparent 2px, transparent 18px),
+                repeating-linear-gradient(-45deg, rgba(243, 208, 107, 0.04) 0px, rgba(243, 208, 107, 0.04) 2px, transparent 2px, transparent 18px);
+        }
+
+        body.friday-theme .friday-card-glow {
+            border-color: rgba(243, 208, 107, 0.65);
+            animation: floatGlow 4s ease-in-out infinite;
+            background: linear-gradient(180deg, #FFFDF7 0%, #FAF3DF 100%);
+        }
+
+        body.friday-theme .friday-shimmer-bar {
+            background: linear-gradient(90deg, #825B12, #F3D06B, #FFF3C4, #E5B943, #825B12);
+            background-size: 200% auto;
+            animation: shimmerGold 5s linear infinite;
+        }
+
+        /* تخصيص شريط التمرير */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.04);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(200, 150, 46, 0.45);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="islamic-pattern-normal min-h-screen text-emerald-950 transition-colors duration-500 pb-12 selection:bg-gold-300 selection:text-emerald-950">
+
+    <!-- شريط علوي للتحكم السريع والمعاينة -->
+    <div class="max-w-lg mx-auto px-4 pt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-xs border border-gold-500/25">
+            <!-- زر معاينة ثيم يوم الجمعة -->
+            <button type="button" id="toggleFridayPreviewBtn"
+                class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-gold-500/40 transition-all cursor-pointer">
+                <span id="previewIcon">✨</span>
+                <span id="previewBtnText">معاينة ثيم الجمعة</span>
+            </button>
+
+            <!-- زر إعدادات أذان المغرب والمشرف -->
+            <button type="button" id="openAdminModalBtn"
+                class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-800/15 transition-all cursor-pointer">
+                <svg class="w-4 h-4 text-emerald-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"></path>
+                </svg>
+                <span>وقت المغرب والإعدادات</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- الحاوية الرئيسية للتطبيق -->
+    <div class="max-w-lg mx-auto px-4 pt-4 space-y-5">
+
+        <!-- لافتة يوم الجمعة المبارك (تظهر تلقائياً من مغرب الخميس لمغرب الجمعة أو عند المعاينة) -->
+        <section id="fridayBannerSection" class="hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-emerald-950 via-emerald-900 to-emerald-950 border-2 border-gold-400/70 text-center shadow-xl relative overflow-hidden">
+            <div class="friday-shimmer-bar absolute top-0 inset-x-0 h-1.5"></div>
+            <div class="inline-flex items-center gap-1.5 bg-gold-400/20 border border-gold-300/40 text-gold-300 text-xs font-extrabold px-3.5 py-1 rounded-full mb-2">
+                <span>✨ يوم الجمعة المبارك — أكثروا من الصلاة على النبي ﷺ ✨</span>
+            </div>
+            <p class="font-serif text-base sm:text-lg text-ivory-50 leading-relaxed px-1">
+                «إِنَّ مِنْ أَفْضَلِ أَيَّامِكُمْ يَوْمَ الْجُمُعَةِ، فَأَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ فِيهِ، فَإِنَّ صَلَاتَكُمْ مَعْرُوضَةٌ عَلَيَّ»
+            </p>
+            <p id="fridayPreviewNotice" class="hidden text-[11px] text-gold-300/90 mt-2 bg-black/25 inline-block px-3 py-0.5 rounded-full">
+                وضع المعاينة نشط حالياً — اضغط «إنهاء معاينة الجمعة» بالأعلى للعودة
+            </p>
+        </section>
+
+        <!-- بطاقة الترويسة والإجمالي اليومي + العد التنازلي لأذان المغرب -->
+        <header class="friday-card-glow bg-white rounded-3xl p-6 shadow-lg border border-gold-500/25 text-center relative overflow-hidden transition-all duration-500">
+            <div class="friday-shimmer-bar absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-800 via-gold-500 to-emerald-800"></div>
+
+            <!-- شارة اليوم الشرعي والتاريخ -->
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
+                <span id="currentDayNameBadge" class="bg-emerald-900 text-gold-300 text-xs font-bold px-3.5 py-1 rounded-full shadow-xs">
+                    يوم ...
+                </span>
+                <span id="currentIslamicDateLabel" class="bg-ivory-100 text-emerald-900 text-xs font-semibold px-3 py-1 rounded-full border border-gold-500/25">
+                    ...
+                </span>
+            </div>
+
+            <h1 class="font-serif text-2xl sm:text-3xl font-bold text-emerald-950 mb-1">
+                اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ
+            </h1>
+            <p class="text-xs sm:text-sm text-emerald-800/80 mb-4">
+                عدّاد صلوات المجموعة اليومي • يُصفّر تلقائياً عند أذان المغرب
+            </p>
+
+            <!-- إجمالي صلوات اليوم الحالي -->
+            <div class="bg-gradient-to-b from-ivory-50 to-ivory-100/80 rounded-2xl p-4 border border-gold-500/30">
+                <p class="text-xs font-bold text-emerald-800 mb-1">مجموع صلوات اليوم (حتى أذان المغرب)</p>
+                <div class="flex items-center justify-center gap-2">
+                    <span id="dailyTotalDisplay" class="text-5xl sm:text-6xl font-black text-emerald-950 tracking-tight tabular-nums">
+                        ...
+                    </span>
+                </div>
+
+                <!-- المجموع التراكمي العام لجميع الأيام -->
+                <div class="mt-3 inline-flex items-center gap-1.5 bg-white border border-gold-500/30 px-3.5 py-1 rounded-full text-xs text-emerald-950 shadow-2xs">
+                    <span>🌟 المجموع التراكمي العام:</span>
+                    <strong id="allTimeTotalDisplay" class="font-extrabold text-gold-600 tabular-nums">...</strong>
+                    <span>صلاة</span>
+                </div>
+            </div>
+
+            <!-- العد التنازلي الدقيق لأذان المغرب والتصفير اليومي -->
+            <div class="mt-4 bg-emerald-950 text-ivory-50 rounded-2xl p-3.5 border border-gold-400/40 shadow-inner">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+                    <div class="text-right">
+                        <p class="text-xs font-bold text-gold-300 flex items-center justify-center sm:justify-start gap-1.5">
+                            <span>🕌 المتبقي لأذان المغرب (التصفير اليومي):</span>
+                        </p>
+                        <p class="text-[11px] text-ivory-200/80 mt-0.5 text-center sm:text-right">
+                            موعد أذان المغرب المعتمد: <strong id="maghribTimeDisplay" class="text-white">5:30 م</strong>
+                        </p>
+                    </div>
+
+                    <!-- عداد الساعات والدقائق والثواني -->
+                    <div class="flex items-center gap-1.5 font-black text-sm sm:text-base tabular-nums" dir="ltr">
+                        <div class="bg-emerald-900/90 border border-gold-400/30 px-2.5 py-1.5 rounded-xl text-center min-w-[46px]">
+                            <span id="cdHours" class="text-gold-300">00</span>
+                            <span class="block text-[9px] font-normal text-ivory-200/75">ساعة</span>
+                        </div>
+                        <span class="text-gold-400 font-bold">:</span>
+                        <div class="bg-emerald-900/90 border border-gold-400/30 px-2.5 py-1.5 rounded-xl text-center min-w-[46px]">
+                            <span id="cdMinutes" class="text-gold-300">00</span>
+                            <span class="block text-[9px] font-normal text-ivory-200/75">دقيقة</span>
+                        </div>
+                        <span class="text-gold-400 font-bold">:</span>
+                        <div class="bg-emerald-900/90 border border-gold-400/30 px-2.5 py-1.5 rounded-xl text-center min-w-[46px]">
+                            <span id="cdSeconds" class="text-white">00</span>
+                            <span class="block text-[9px] font-normal text-ivory-200/75">ثانية</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شريط حالة المزامنة ومشاركات اليوم -->
+            <div class="flex items-center justify-center gap-4 text-xs text-gray-500 mt-3.5">
+                <span class="inline-flex items-center gap-1 bg-ivory-100 px-3 py-1 rounded-full text-emerald-900 font-semibold">
+                    👥 مشاركات اليوم: <strong id="participantsCountDisplay">0</strong>
+                </span>
+                <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    متصل ومُحدّث
+                </span>
+            </div>
+        </header>
+
+        <!-- بطاقة التسبيح التفاعلي والعدّاد الشخصي -->
+        <main class="space-y-5">
+            <section class="friday-card-glow bg-white rounded-3xl p-6 shadow-lg border border-emerald-900/10 space-y-5 transition-all duration-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-base font-extrabold text-emerald-950">عدّادك الشخصي الحالي</h2>
+                        <p class="text-xs text-gray-500">سبّح بالضغط على الزر أو اختر عدداً سريعاً ثم أضفه للمجموع</p>
+                    </div>
+                    <button type="button" id="resetSessionBtn"
+                        class="text-xs font-bold text-gray-400 hover:text-red-600 px-2.5 py-1.5 rounded-xl hover:bg-red-50 transition-colors cursor-pointer">
+                        تصفير عدّادي
+                    </button>
+                </div>
+
+                <!-- زر التسبيح الدائري الكبير -->
+                <div class="flex flex-col items-center justify-center py-2">
+                    <div class="relative flex items-center justify-center">
+                        <div id="rippleContainer" class="absolute inset-0 pointer-events-none"></div>
+                        <button type="button" id="mainTasbihBtn"
+                            class="relative z-10 w-44 h-44 sm:w-48 sm:h-48 rounded-full bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 text-white shadow-xl border-4 border-gold-400/70 flex flex-col items-center justify-center active:scale-95 transition-transform duration-150 select-none cursor-pointer group">
+                            <span class="text-xs font-medium text-gold-300 mb-1">اضغط للصلاة على النبي ﷺ</span>
+                            <span id="sessionCountDisplay" class="text-4xl sm:text-5xl font-black tabular-nums tracking-tight text-white">
+                                0
+                            </span>
+                            <span class="mt-2 text-[11px] bg-white/10 px-3 py-0.5 rounded-full text-ivory-100 group-hover:bg-gold-400/25 transition-colors">
+                                +1 صلاة
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- أزرار الإضافة السريعة -->
+                <div id="quickAddSection" class="grid grid-cols-3 gap-2.5">
+                    <button type="button" data-add="10"
+                        class="quick-add-btn py-2.5 px-3 rounded-2xl bg-ivory-100 hover:bg-emerald-900 hover:text-white text-emerald-950 font-extrabold text-sm border border-gold-500/25 transition-all active:scale-95 cursor-pointer">
+                        +10
+                    </button>
+                    <button type="button" data-add="50"
+                        class="quick-add-btn py-2.5 px-3 rounded-2xl bg-ivory-100 hover:bg-emerald-900 hover:text-white text-emerald-950 font-extrabold text-sm border border-gold-500/25 transition-all active:scale-95 cursor-pointer">
+                        +50
+                    </button>
+                    <button type="button" data-add="100"
+                        class="quick-add-btn py-2.5 px-3 rounded-2xl bg-ivory-100 hover:bg-emerald-900 hover:text-white text-emerald-950 font-extrabold text-sm border border-gold-500/25 transition-all active:scale-95 cursor-pointer">
+                        +100
+                    </button>
+                </div>
+
+                <!-- تنبيه يظهر عند إيقاف الإضافة السريعة أو المخصصة من المشرف -->
+                <div id="adminRestrictionNotice" class="hidden bg-amber-50/90 border border-gold-500/35 text-emerald-950 text-xs font-medium px-3.5 py-2.5 rounded-2xl text-center leading-relaxed">
+                    <span id="adminRestrictionText">تم إيقاف الإضافة السريعة مؤقتاً من قِبل المشرف — التسبيح متاح بالضغط المباشر على الزر الدائري 🌿</span>
+                </div>
+
+                <!-- إدخال عدد مخصص واسم المشارك -->
+                <div class="space-y-3 pt-2 border-t border-ivory-200">
+                    <div id="customAmountSection" class="flex gap-2">
+                        <input type="number" id="customAmountInput" min="1" max="1000000" inputmode="numeric"
+                            placeholder="أو اكتب عدداً مخصصاً (مثلاً: 300)..."
+                            class="flex-1 px-4 py-2.5 rounded-2xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm font-medium">
+                        <button type="button" id="applyCustomBtn"
+                            class="px-4 py-2.5 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm transition-colors shrink-0 cursor-pointer">
+                            إضافة
+                        </button>
+                    </div>
+
+                    <div>
+                        <input type="text" id="participantName" maxlength="35"
+                            placeholder="اسمك أو كنيتك (اختياري — يُسجل كـ «فاعل خير»)"
+                            class="w-full px-4 py-2.5 rounded-2xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm">
+                    </div>
+
+                    <!-- زر اعتماد وإرسال الصلوات للمجموع العام -->
+                    <button type="button" id="submitContributionBtn"
+                        class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-l from-gold-600 via-gold-500 to-gold-600 hover:brightness-105 text-emerald-950 font-black text-base shadow-md flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer">
+                        <span>إضافة صلواتي إلى مجموع اليوم</span>
+                        <span class="bg-emerald-950 text-gold-300 text-xs font-extrabold px-2.5 py-0.5 rounded-full tabular-nums">
+                            +<span id="submitBadgeCount">0</span>
+                        </span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- بطاقة المشاركة عبر واتساب -->
+            <section class="bg-gradient-to-l from-emerald-900 to-emerald-950 rounded-3xl p-5 text-white shadow-lg border border-gold-400/30 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gold-400/20 border border-gold-400/40 flex items-center justify-center text-xl shrink-0">
+                        📲
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base text-gold-300">انشر الأجر في مجموعات الواتساب</h3>
+                        <p class="text-xs text-ivory-200/85">شارك رابط العدّاد مع المجموع الكلي المُحدّث لدعوة الآخرين</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" id="shareWhatsappBtn"
+                        class="py-3 px-4 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-emerald-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer">
+                        <span>مشاركة عبر واتساب</span>
+                    </button>
+                    <button type="button" id="copyMessageBtn"
+                        class="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer">
+                        <span>نسخ رسالة الدعوة</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- سجل مساهمات اليوم وأرشيف الأيام السابقة -->
+            <section class="friday-card-glow bg-white rounded-3xl p-6 shadow-lg border border-emerald-900/10 transition-all duration-500">
+                <!-- أزرار التبديل بين مساهمات اليوم وأرشيف الأيام السابقة -->
+                <div class="flex items-center gap-2 bg-ivory-100 p-1.5 rounded-2xl mb-4">
+                    <button type="button" id="tabCurrentDayBtn"
+                        class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-xs transition-all cursor-pointer">
+                        مساهمات اليوم الحالي
+                    </button>
+                    <button type="button" id="tabArchiveBtn"
+                        class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-gray-500 hover:text-emerald-900 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>أرشيف الأيام السابقة</span>
+                        <span id="archiveCountBadge" class="bg-emerald-800/10 text-emerald-900 text-[11px] px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+
+                <!-- تبويب مساهمات اليوم الحالي -->
+                <div id="currentDayPanel">
+                    <div id="contributionsList" class="space-y-2.5 max-h-72 overflow-y-auto custom-scrollbar pr-1">
+                        <div class="text-center py-8 text-gray-400 text-sm">
+                            جاري تحميل مساهمات المشاركين...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- تبويب أرشيف الأيام السابقة -->
+                <div id="archivePanel" class="hidden">
+                    <div id="archiveList" class="space-y-2.5 max-h-72 overflow-y-auto custom-scrollbar pr-1">
+                        <div class="text-center py-8 text-gray-400 text-sm">
+                            لا توجد أيام مؤرشفة سابقة بعد
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- تذييل الصفحة -->
+        <footer class="text-center text-xs text-emerald-900/65 mt-6 px-4">
+            <p id="footerText">يُصفّر العدّاد اليومي تلقائياً عند أذان المغرب • ويُفعّل ثيم الجمعة من مغرب الخميس لمغرب الجمعة</p>
+        </footer>
+    </div>
+
+    <!-- نافذة إعدادات أذان المغرب والمشرف (Modal) -->
+    <div id="adminModal" class="fixed inset-0 bg-emerald-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gold-500/40 space-y-5 relative max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-ivory-200 pb-3">
+                <h3 class="text-lg font-extrabold text-emerald-950 flex items-center gap-2">
+                    <span>🕌 إعدادات أذان المغرب والتصفير</span>
+                </h3>
+                <button type="button" id="closeAdminModalBtn" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-xl hover:bg-gray-100 cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- شرح آلية اليوم الشرعي -->
+            <div class="bg-ivory-100 p-3.5 rounded-2xl text-xs text-emerald-900 leading-relaxed border border-gold-500/25">
+                يبدأ اليوم الشرعي الجديد ويُصفّر العدّاد اليومي تلقائياً عند <strong>وقت أذان المغرب</strong>، وتُحفظ حصيلة كل يوم في الأرشيف. كما يتحول التطبيق تلقائياً لـ <strong>ثيم يوم الجمعة</strong> من أذان مغرب الخميس وحتى أذان مغرب الجمعة.
+            </div>
+
+            <div class="space-y-4">
+                <!-- اختيار وقت أذان المغرب بالساعة والدقيقة -->
+                <div>
+                    <label class="block text-xs font-extrabold text-emerald-950 mb-1.5">
+                        وقت أذان المغرب اليومي (ساعة : دقيقة)
+                    </label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <span class="block text-[11px] text-gray-500 mb-1">الساعة (مساءً)</span>
+                            <select id="maghribHourSelect"
+                                class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm font-bold">
+                                <option value="16">4 مساءً (16)</option>
+                                <option value="17" selected>5 مساءً (17)</option>
+                                <option value="18">6 مساءً (18)</option>
+                                <option value="19">7 مساءً (19)</option>
+                                <option value="20">8 مساءً (20)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <span class="block text-[11px] text-gray-500 mb-1">الدقيقة</span>
+                            <select id="maghribMinuteSelect"
+                                class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm font-bold">
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- التحكم في أزرار الإضافة السريعة والرقم المخصص للمشاركين -->
+                <div class="bg-ivory-50 p-3.5 rounded-2xl border border-gold-500/25 space-y-3">
+                    <p class="text-xs font-extrabold text-emerald-950">خيارات التسبيح المتاحة للمشاركين:</p>
+
+                    <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+                        <div>
+                            <span class="block text-xs font-bold text-emerald-950">تفعيل أزرار الإضافة السريعة (+10، +50، +100)</span>
+                            <span class="block text-[11px] text-gray-500">عند الإيقاف، تُخفى الأزرار السريعة لدى جميع المشاركين</span>
+                        </div>
+                        <input type="checkbox" id="enableQuickAddToggle" checked
+                            class="w-5 h-5 accent-emerald-800 rounded-md cursor-pointer shrink-0">
+                    </label>
+
+                    <div class="border-t border-ivory-200 pt-2.5">
+                        <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+                            <div>
+                                <span class="block text-xs font-bold text-emerald-950">تفعيل خانة إدخال عدد مخصص يدوياً</span>
+                                <span class="block text-[11px] text-gray-500">عند الإيقاف، يُمنع إدخال أرقام كبيرة دفعة واحدة</span>
+                            </div>
+                            <input type="checkbox" id="enableCustomInputToggle" checked
+                                class="w-5 h-5 accent-emerald-800 rounded-md cursor-pointer shrink-0">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- رمز المشرف -->
+                <div>
+                    <label for="adminPinInput" class="block text-xs font-extrabold text-emerald-950 mb-1" id="adminPinLabel">
+                        رمز المشرف (للحماية)
+                    </label>
+                    <input type="password" id="adminPinInput" maxlength="20" placeholder="أدخل رمز المشرف..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm">
+                    <p id="adminPinHint" class="text-[11px] text-gray-500 mt-1">
+                        عند الحفظ لأول مرة، سيتم اعتماد هذا الرمز لحماية الإعدادات والتصفير اليدوي.
+                    </p>
+                </div>
+
+                <button type="button" id="saveScheduleSettingsBtn"
+                    class="w-full py-3 px-4 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm transition-colors cursor-pointer">
+                    حفظ وقت أذان المغرب
+                </button>
+            </div>
+
+            <!-- قسم التصفير اليدوي الفوري -->
+            <div class="pt-4 border-t border-ivory-200 space-y-2.5">
+                <p class="text-xs font-extrabold text-red-700">تصفير يدوي فوري (بدء دورة جديدة الآن):</p>
+                <p class="text-[11px] text-gray-500">
+                    يحفظ حصيلة اليوم الحالي في الأرشيف ويبدأ عدّاداً جديداً من الصفر لجميع المشاركين فوراً.
+                </p>
+                <button type="button" id="manualResetNowBtn"
+                    class="w-full py-2.5 px-4 rounded-2xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs transition-colors cursor-pointer">
+                    تصفير عدّاد اليوم الآن وحفظه في الأرشيف
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار منبثق (Toast Notification) -->
+    <div id="toastNotification"
+        class="fixed bottom-5 inset-x-4 max-w-md mx-auto bg-emerald-950 text-white px-4 py-3 rounded-2xl shadow-2xl border border-gold-400/50 flex items-center justify-center text-center text-sm font-bold z-50 translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <span id="toastMessage">تمت الإضافة بنجاح</span>
+    </div>
+
+    <!-- كود Firebase والمنطق التفاعلي للتطبيق -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // تهيئة إعدادات Firebase من البيئة
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'salawat-daily-maghrib';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // حالة التطبيق المحلية
+        let sessionCount = 0;
+        let currentDayTotal = 0;
+        let allTimeTotal = 0;
+        let allContributions = [];
+        let isSubmitting = false;
+        let isFridayPreviewMode = false;
+
+        // إعدادات التصفير اليومي عند أذان المغرب (الافتراضي 17:30 بتوقيت الأردن/المزار الشمالي)
+        let scheduleConfig = {
+            maghribHour: 17,
+            maghribMinute: 30,
+            manualOffset: 0,
+            adminPin: null,
+            enableQuickAdd: true,
+            enableCustomInput: true
+        };
+        let activeCycleId = '';
+        let nextMaghribDate = null;
+// ... existing code ... -->
+        const participantNameInput = document.getElementById('participantName');
+        const quickAddSection = document.getElementById('quickAddSection');
+        const customAmountSection = document.getElementById('customAmountSection');
+        const adminRestrictionNotice = document.getElementById('adminRestrictionNotice');
+        const adminRestrictionText = document.getElementById('adminRestrictionText');
+        const customAmountInput = document.getElementById('customAmountInput');
+        const applyCustomBtn = document.getElementById('applyCustomBtn');
+        const submitContributionBtn = document.getElementById('submitContributionBtn');
+// ... existing code ... -->
+        const maghribHourSelect = document.getElementById('maghribHourSelect');
+        const maghribMinuteSelect = document.getElementById('maghribMinuteSelect');
+        const enableQuickAddToggle = document.getElementById('enableQuickAddToggle');
+        const enableCustomInputToggle = document.getElementById('enableCustomInputToggle');
+        const saveScheduleSettingsBtn = document.getElementById('saveScheduleSettingsBtn');
+        const manualResetNowBtn = document.getElementById('manualResetNowBtn');
+// ... existing code ... -->
+            currentIslamicDateLabel.textContent = formatDisplayDates(cycleInfo.shariaDate);
+        }
+
+        // تحديث ظهور أزرار الإضافة السريعة وخانة العدد المخصص حسب إعدادات المشرف
+        function applyInputControlsState() {
+            const quickAllowed = scheduleConfig.enableQuickAdd !== false;
+            const customAllowed = scheduleConfig.enableCustomInput !== false;
+
+            if (quickAllowed) {
+                quickAddSection.classList.remove('hidden');
+            } else {
+                quickAddSection.classList.add('hidden');
+            }
+
+            if (customAllowed) {
+                customAmountSection.classList.remove('hidden');
+            } else {
+                customAmountSection.classList.add('hidden');
+                customAmountInput.value = '';
+            }
+
+            if (!quickAllowed && !customAllowed) {
+                adminRestrictionNotice.classList.remove('hidden');
+                adminRestrictionText.textContent = 'تم إيقاف الإضافة السريعة والعدد المخصص مؤقتاً من قِبل المشرف — التسبيح متاح بالضغط المباشر على الزر الدائري 🌿';
+            } else if (!quickAllowed) {
+                adminRestrictionNotice.classList.remove('hidden');
+                adminRestrictionText.textContent = 'تم إيقاف أزرار الإضافة السريعة (+10، +50، +100) مؤقتاً من قِبل المشرف 🌿';
+            } else if (!customAllowed) {
+                adminRestrictionNotice.classList.remove('hidden');
+                adminRestrictionText.textContent = 'تم إيقاف إدخال العدد المخصص مؤقتاً من قِبل المشرف 🌿';
+            } else {
+                adminRestrictionNotice.classList.add('hidden');
+            }
+        }
+
+        // تحديث العد التنازلي كل ثانية ومراقبة حلول أذان المغرب
+// ... existing code ... -->
+        // فتح وإغلاق نافذة إعدادات أذان المغرب والمشرف
+        openAdminModalBtn.addEventListener('click', () => {
+            maghribHourSelect.value = String(scheduleConfig.maghribHour ?? 17);
+            maghribMinuteSelect.value = String(scheduleConfig.maghribMinute ?? 30);
+            enableQuickAddToggle.checked = scheduleConfig.enableQuickAdd !== false;
+            enableCustomInputToggle.checked = scheduleConfig.enableCustomInput !== false;
+            adminPinInput.value = '';
+// ... existing code ... -->
+        // حفظ وقت أذان المغرب اليومي وخيارات الإضافة
+        saveScheduleSettingsBtn.addEventListener('click', async () => {
+            const validPin = verifyOrInitAdminPin();
+            if (!validPin) return;
+
+            const selectedHour = parseInt(maghribHourSelect.value, 10);
+            const selectedMinute = parseInt(maghribMinuteSelect.value, 10);
+            const quickAddEnabled = Boolean(enableQuickAddToggle.checked);
+            const customInputEnabled = Boolean(enableCustomInputToggle.checked);
+
+            const newConfig = {
+                maghribHour: selectedHour,
+                maghribMinute: selectedMinute,
+                manualOffset: Number(scheduleConfig.manualOffset ?? 0),
+                adminPin: validPin,
+                enableQuickAdd: quickAddEnabled,
+                enableCustomInput: customInputEnabled,
+                updatedAt: serverTimestamp()
+            };
+
+            try {
+                if (db && currentUser) {
+                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'salawat_settings', 'maghrib_schedule');
+                    await setDoc(settingsRef, newConfig, { merge: true });
+                } else {
+                    scheduleConfig = { ...scheduleConfig, ...newConfig };
+                    applyInputControlsState();
+                    updateCountdownTick();
+                    renderContributions();
+                }
+                adminModal.classList.add('hidden');
+                adminModal.classList.remove('flex');
+                showToast(`تم حفظ الإعدادات واعتماد وقت المغرب: ${formatMaghribTimeArabic(selectedHour, selectedMinute)}`);
+            } catch (err) {
+                console.error('Error saving maghrib time:', err);
+                showToast('تعذّر حفظ الإعدادات، حاول مرة أخرى');
+            }
+        });
+
+        // تصفير يدوي فوري من قبل المشرف
+        manualResetNowBtn.addEventListener('click', async () => {
+            const validPin = verifyOrInitAdminPin();
+            if (!validPin) return;
+
+            const nextOffset = Number(scheduleConfig.manualOffset ?? 0) + 1;
+            const newConfig = {
+                maghribHour: Number(scheduleConfig.maghribHour ?? 17),
+                maghribMinute: Number(scheduleConfig.maghribMinute ?? 30),
+                manualOffset: nextOffset,
+                adminPin: validPin,
+                enableQuickAdd: scheduleConfig.enableQuickAdd !== false,
+                enableCustomInput: scheduleConfig.enableCustomInput !== false,
+                updatedAt: serverTimestamp()
+            };
+
+            try {
+// ... existing code ... -->
+        document.querySelectorAll('.quick-add-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (scheduleConfig.enableQuickAdd === false) {
+                    showToast('أزرار الإضافة السريعة متوقفة حالياً من قِبل المشرف');
+                    return;
+                }
+                const amount = parseInt(btn.getAttribute('data-add'), 10);
+                if (!isNaN(amount) && amount > 0) {
+                    sessionCount += amount;
+                    updateSessionUI();
+                    triggerTasbihFeedback();
+                    showToast(`تمت إضافة +${amount} إلى عدّادك الحالي`);
+                }
+            });
+        });
+
+        applyCustomBtn.addEventListener('click', () => {
+            if (scheduleConfig.enableCustomInput === false) {
+                showToast('إدخال العدد المخصص متوقف حالياً من قِبل المشرف');
+                return;
+            }
+            const val = parseInt(customAmountInput.value, 10);
+            if (isNaN(val) || val <= 0) {
+// ... existing code ... -->
+        // إرسال مساهمة المستخدم إلى قاعدة البيانات السحابية
+        submitContributionBtn.addEventListener('click', async () => {
+            if (isSubmitting) return;
+
+            if (scheduleConfig.enableCustomInput !== false) {
+                const pendingCustom = parseInt(customAmountInput.value, 10);
+                if (!isNaN(pendingCustom) && pendingCustom > 0 && pendingCustom <= 1000000) {
+                    sessionCount += pendingCustom;
+                    customAmountInput.value = '';
+                    updateSessionUI();
+                }
+            } else {
+                customAmountInput.value = '';
+            }
+
+            if (sessionCount <= 0) {
+// ... existing code ... -->
+        // تهيئة التطبيق والمزامنة السحابية مع Firestore
+        async function initApp() {
+            applyInputControlsState();
+            updateCountdownTick();
+            setInterval(updateCountdownTick, 1000); // تحديث العد التنازلي والثيم كل ثانية
+// ... existing code ... -->
+                    // الاستماع لإعدادات أذان المغرب المشتركة
+                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'salawat_settings', 'maghrib_schedule');
+                    onSnapshot(settingsRef, (docSnap) => {
+                        if (docSnap.exists()) {
+                            const data = docSnap.data();
+                            scheduleConfig.maghribHour = Number(data.maghribHour ?? 17);
+                            scheduleConfig.maghribMinute = Number(data.maghribMinute ?? 30);
+                            scheduleConfig.manualOffset = Number(data.manualOffset ?? 0);
+                            scheduleConfig.adminPin = data.adminPin || null;
+                            scheduleConfig.enableQuickAdd = data.enableQuickAdd !== false;
+                            scheduleConfig.enableCustomInput = data.enableCustomInput !== false;
+                            applyInputControlsState();
+                            updateCountdownTick();
+                            renderContributions();
+                        }
+                    }, (error) => {
+                        console.error('Maghrib settings listener error:', error);
+                    });
+// ... existing code ... -->
