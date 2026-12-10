@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عدّاد الصلاة على النبي ﷺ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        serif: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        ivory: { 50: '#FDFCF8', 100: '#F8F5EC', 200: '#EFE9D8' },
+                        gold: { 300: '#F3D06B', 400: '#E5B943', 500: '#C8962E', 600: '#A6781E', 700: '#825B12' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes rippleExpand {
+            0% { transform: scale(0.95); opacity: 0.75; }
+            100% { transform: scale(1.38); opacity: 0; }
+        }
+        .ripple-ring { animation: rippleExpand 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        @keyframes floatGlow {
+            0%, 100% { box-shadow: 0 0 28px rgba(229, 185, 67, 0.32), inset 0 0 18px rgba(243, 208, 107, 0.15); }
+            50% { box-shadow: 0 0 46px rgba(243, 208, 107, 0.58), inset 0 0 28px rgba(243, 208, 107, 0.28); }
+        }
+
+        @keyframes shimmerGold {
+            0% { background-position: 200% center; }
+            100% { background-position: -200% center; }
+        }
+
+        .islamic-pattern-normal {
+            background-color: #F8F5EC;
+            background-image: radial-gradient(rgba(6, 78, 59, 0.06) 1px, transparent 1px),
+                              radial-gradient(rgba(200, 150, 46, 0.06) 1px, #F8F5EC 1px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+        }
+
+        body.friday-theme {
+            background-color: #042F24;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(229, 185, 67, 0.22) 0%, transparent 55%),
+                repeating-linear-gradient(45deg, rgba(243, 208, 107, 0.04) 0px, rgba(243, 208, 107, 0.04) 2px, transparent 2px, transparent 18px),
+                repeating-linear-gradient(-45deg, rgba(243, 208, 107, 0.04) 0px, rgba(243, 208, 107, 0.04) 2px, transparent 2px, transparent 18px);
+        }
+
+        body.friday-theme .friday-card-glow {
+            border-color: rgba(243, 208, 107, 0.65);
+            animation: floatGlow 4s ease-in-out infinite;
+            background: linear-gradient(180deg, #FFFDF7 0%, #FAF3DF 100%);
+        }
+
+        body.friday-theme .friday-shimmer-bar {
+            background: linear-gradient(90deg, #825B12, #F3D06B, #FFF3C4, #E5B943, #825B12);
+            background-size: 200% auto;
+            animation: shimmerGold 5s linear infinite;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(200, 150, 46, 0.45); border-radius: 9999px; }
+    </style>
+</head>
+<body class="islamic-pattern-normal min-h-screen text-emerald-950 transition-colors duration-500 pb-12 selection:bg-gold-300 selection:text-emerald-950">
+
+    <div class="max-w-lg mx-auto px-4 pt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-xs border border-gold-500/25">
+            <button type="button" id="toggleFridayPreviewBtn"
+                class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-gold-500/40 transition-all cursor-pointer">
+                <span id="previewIcon">✨</span>
+                <span id="previewBtnText">معاينة ثيم الجمعة</span>
+            </button>
+
+            <button type="button" id="openAdminModalBtn"
+                class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-800/15 transition-all cursor-pointer">
+                <svg class="w-4 h-4 text-emerald-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"></path>
+                </svg>
+                <span>إعدادات المشرف</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="max-w-lg mx-auto px-4 pt-4 space-y-5">
+        <section id="fridayBannerSection" class="hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-emerald-950 via-emerald-900 to-emerald-950 border-2 border-gold-400/70 text-center shadow-xl relative overflow-hidden">
+            <div class="friday-shimmer-bar absolute top-0 inset-x-0 h-1.5"></div>
+            <div class="inline-flex items-center gap-1.5 bg-gold-400/20 border border-gold-300/40 text-gold-300 text-xs font-extrabold px-3.5 py-1 rounded-full mb-2">
+                <span>✨ يوم الجمعة المبارك — أكثروا من الصلاة على النبي ﷺ ✨</span>
+            </div>
+            <p class="font-serif text-base sm:text-lg text-ivory-50 leading-relaxed px-1">
+                «إِنَّ مِنْ أَفْضَلِ أَيَّامِكُمْ يَوْمَ الْجُمُعَةِ، فَأَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ فِيهِ، فَإِنَّ صَلَاتَكُمْ مَعْرُوضَةٌ عَلَيَّ»
+            </p>
+            <p id="fridayPreviewNotice" class="hidden text-[11px] text-gold-300/90 mt-2 bg-black/25 inline-block px-3 py-0.5 rounded-full">
+                وضع المعاينة نشط حالياً — اضغط «إنهاء معاينة الجمعة» بالأعلى للعودة
+            </p>
+        </section>
+
+        <header class="friday-card-glow bg-white rounded-3xl p-6 shadow-lg border border-gold-500/25 text-center relative overflow-hidden transition-all duration-500">
+            <div class="friday-shimmer-bar absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-800 via-gold-500 to-emerald-800"></div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
+                <span id="currentDayNameBadge" class="bg-emerald-900 text-gold-300 text-xs font-bold px-3.5 py-1 rounded-full shadow-xs">
+                    يوم ...
+                </span>
+                <span id="currentIslamicDateLabel" class="bg-ivory-100 text-emerald-900 text-xs font-semibold px-3 py-1 rounded-full border border-gold-500/25">
+                    ...
+                </span>
+            </div>
+
+            <h1 class="font-serif text-2xl sm:text-3xl font-bold text-emerald-950 mb-1">
+                اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ
+            </h1>
+            <p class="text-xs sm:text-sm text-emerald-800/80 mb-4">
+                عداد جماعي مباشر • تتحدّث الأرقام لدى جميع الزوار
+            </p>
+
+            <div class="bg-gradient-to-b from-ivory-50 to-ivory-100/80 rounded-2xl p-4 border border-gold-500/30">
+                <p class="text-xs font-bold text-emerald-800 mb-1">مجموع صلوات اليوم (حتى أذان المغرب)</p>
+                <div class="flex items-center justify-center gap-2">
+                    <span id="dailyTotalDisplay" class="text-5xl sm:text-6xl font-black text-emerald-950 tracking-tight tabular-nums">
+                        0
+                    </span>
+                </div>
+
+                <div class="mt-3 inline-flex items-center gap-1.5 bg-white border border-gold-500/30 px-3.5 py-1 rounded-full text-xs text-emerald-950 shadow-2xs">
+                    <span>🌟 المجموع التراكمي العام:</span>
+                    <strong id="allTimeTotalDisplay" class="font-extrabold text-gold-600 tabular-nums">0</strong>
+                    <span>صلاة</span>
+                </div>
+            </div>
+
+            <div class="mt-4 bg-emerald-950 text-ivory-50 rounded-2xl p-3.5 border border-gold-400/40 shadow-inner">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+                    <div class="text-right">
+                        <p class="text-xs font-bold text-gold-300 flex items-center justify-center sm:justify-start gap-1.5">
+                            <span>🕌 المتبقي لأذان المغرب (التصفير اليومي):</span>
+                        </p>
+                        <p class="text-[11px] text-ivory-200/80 mt-0.5 text-center sm:text-right">
+                            موعد أذان المغرب المعتمد: <strong id="maghribTimeDisplay" class="text-white">5:30 م</strong>
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 font-black text-sm sm:text-base tabular-nums" dir="ltr">
+                        <div class="bg-emerald-900/90 border border-gold-400/30 px-2.5 py-1.5 rounded-xl text-center min-w-[46px]">
+                            <span id="cdHours" class="text-gold-300">00</span>
+                            <span class="block text-[9px] font-normal text-ivory-200/75">ساعة</span>
+                        </div>
+                        <span class="text-gold-400 font-bold">:</span>
+                        <div class="bg-emerald-900/90 border border-gold-400/30 px-2.5 py-1.5 rounded-xl text-center min-w-[46px]">
+                            <span id="cdMinutes" class="text-gold-300">00</span>
+                            <span class="block text-[9px] font-normal text-ivory-200/75">دقيقة</span>
+                        </div>
+                        <span class="text-gold-400 font-bold">:</span>
+                        <div class="bg-emerald-900/90 border border-gold-400/30 px-2.5 py-1.5 rounded-xl text-center min-w-[46px]">
+                            <span id="cdSeconds" class="text-white">00</span>
+                            <span class="block text-[9px] font-normal text-ivory-200/75">ثانية</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-center gap-4 text-xs text-gray-500 mt-3.5">
+                <span class="inline-flex items-center gap-1 bg-ivory-100 px-3 py-1 rounded-full text-emerald-900 font-semibold">
+                    👥 مشاركات اليوم: <strong id="participantsCountDisplay">0</strong>
+                </span>
+                <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    جاهز ومُحدّث
+                </span>
+            </div>
+        </header>
+
+        <main class="space-y-5">
+            <section class="friday-card-glow bg-white rounded-3xl p-6 shadow-lg border border-emerald-900/10 space-y-5 transition-all duration-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-base font-extrabold text-emerald-950">عدّادك الشخصي الحالي</h2>
+                        <p class="text-xs text-gray-500">سبّح بالضغط على الزر أو اختر عدداً سريعاً ثم أضفه للمجموع</p>
+                    </div>
+                    <button type="button" id="resetSessionBtn"
+                        class="text-xs font-bold text-gray-400 hover:text-red-600 px-2.5 py-1.5 rounded-xl hover:bg-red-50 transition-colors cursor-pointer">
+                        تصفير عدّادي
+                    </button>
+                </div>
+
+                <div class="flex flex-col items-center justify-center py-2">
+                    <div class="relative flex items-center justify-center">
+                        <div id="rippleContainer" class="absolute inset-0 pointer-events-none"></div>
+                        <button type="button" id="mainTasbihBtn"
+                            class="relative z-10 w-44 h-44 sm:w-48 sm:h-48 rounded-full bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 text-white shadow-xl border-4 border-gold-400/70 flex flex-col items-center justify-center active:scale-95 transition-transform duration-150 select-none cursor-pointer group">
+                            <span class="text-xs font-medium text-gold-300 mb-1">اضغط للصلاة على النبي ﷺ</span>
+                            <span id="sessionCountDisplay" class="text-4xl sm:text-5xl font-black tabular-nums tracking-tight text-white">
+                                0
+                            </span>
+                            <span class="mt-2 text-[11px] bg-white/10 px-3 py-0.5 rounded-full text-ivory-100 group-hover:bg-gold-400/25 transition-colors">
+                                +1 صلاة
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quickAddSection" class="grid grid-cols-3 gap-2.5">
+                    <button type="button" data-add="10"
+                        class="quick-add-btn py-2.5 px-3 rounded-2xl bg-ivory-100 hover:bg-emerald-900 hover:text-white text-emerald-950 font-extrabold text-sm border border-gold-500/25 transition-all active:scale-95 cursor-pointer">
+                        +10
+                    </button>
+                    <button type="button" data-add="50"
+                        class="quick-add-btn py-2.5 px-3 rounded-2xl bg-ivory-100 hover:bg-emerald-900 hover:text-white text-emerald-950 font-extrabold text-sm border border-gold-500/25 transition-all active:scale-95 cursor-pointer">
+                        +50
+                    </button>
+                    <button type="button" data-add="100"
+                        class="quick-add-btn py-2.5 px-3 rounded-2xl bg-ivory-100 hover:bg-emerald-900 hover:text-white text-emerald-950 font-extrabold text-sm border border-gold-500/25 transition-all active:scale-95 cursor-pointer">
+                        +100
+                    </button>
+                </div>
+
+                <div id="adminRestrictionNotice" class="hidden bg-amber-50/90 border border-gold-500/35 text-emerald-950 text-xs font-medium px-3.5 py-2.5 rounded-2xl text-center leading-relaxed">
+                    <span id="adminRestrictionText">تم إيقاف بعض خيارات الإضافة مؤقتاً من قِبل المشرف 🌿</span>
+                </div>
+
+                <div class="space-y-3 pt-2 border-t border-ivory-200">
+                    <div id="customAmountSection" class="flex gap-2">
+                        <input type="number" id="customAmountInput" min="1" max="1000000" inputmode="numeric"
+                            placeholder="أو اكتب عدداً مخصصاً (مثلاً: 300)..."
+                            class="flex-1 px-4 py-2.5 rounded-2xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm font-medium">
+                        <button type="button" id="applyCustomBtn"
+                            class="px-4 py-2.5 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm transition-colors shrink-0 cursor-pointer">
+                            إضافة
+                        </button>
+                    </div>
+
+                    <div>
+                        <input type="text" id="participantName" maxlength="35"
+                            placeholder="اسمك أو كنيتك (اختياري — يُسجل كـ «فاعل خير»)"
+                            class="w-full px-4 py-2.5 rounded-2xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm">
+                    </div>
+
+                    <button type="button" id="submitContributionBtn"
+                        class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-l from-gold-600 via-gold-500 to-gold-600 hover:brightness-105 text-emerald-950 font-black text-base shadow-md flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer">
+                        <span>إضافة صلواتي إلى مجموع اليوم</span>
+                        <span class="bg-emerald-950 text-gold-300 text-xs font-extrabold px-2.5 py-0.5 rounded-full tabular-nums">
+                            +<span id="submitBadgeCount">0</span>
+                        </span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="bg-gradient-to-l from-emerald-900 to-emerald-950 rounded-3xl p-5 text-white shadow-lg border border-gold-400/30 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gold-400/20 border border-gold-400/40 flex items-center justify-center text-xl shrink-0">
+                        📲
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base text-gold-300">انشر الأجر في مجموعات الواتساب</h3>
+                        <p class="text-xs text-ivory-200/85">شارك رابط العدّاد مع المجموع الكلي المُحدّث لدعوة الآخرين</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" id="shareWhatsappBtn"
+                        class="py-3 px-4 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-emerald-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer">
+                        <span>مشاركة عبر واتساب</span>
+                    </button>
+                    <button type="button" id="copyMessageBtn"
+                        class="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer">
+                        <span>نسخ رسالة الدعوة</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="friday-card-glow bg-white rounded-3xl p-6 shadow-lg border border-emerald-900/10 transition-all duration-500">
+                <div class="flex items-center gap-2 bg-ivory-100 p-1.5 rounded-2xl mb-4">
+                    <button type="button" id="tabCurrentDayBtn"
+                        class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-xs transition-all cursor-pointer">
+                        مساهمات اليوم الحالي
+                    </button>
+                    <button type="button" id="tabArchiveBtn"
+                        class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-gray-500 hover:text-emerald-900 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>أرشيف الأيام السابقة</span>
+                        <span id="archiveCountBadge" class="bg-emerald-800/10 text-emerald-900 text-[11px] px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+
+                <div id="currentDayPanel">
+                    <div id="contributionsList" class="space-y-2.5 max-h-72 overflow-y-auto custom-scrollbar pr-1">
+                        <div class="text-center py-8 text-gray-400 text-sm">
+                            لا توجد مساهمات مسجلة لليوم بعد
+                        </div>
+                    </div>
+                </div>
+
+                <div id="archivePanel" class="hidden">
+                    <div id="archiveList" class="space-y-2.5 max-h-72 overflow-y-auto custom-scrollbar pr-1">
+                        <div class="text-center py-8 text-gray-400 text-sm">
+                            لا توجد أيام مؤرشفة سابقة بعد
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center text-xs text-emerald-900/65 mt-6 px-4">
+            <p id="footerText">يُصفّر العدّاد اليومي تلقائياً عند أذان المغرب • ويُفعّل ثيم الجمعة من مغرب الخميس لمغرب الجمعة</p>
+        </footer>
+    </div>
+
+    <div id="adminModal" class="fixed inset-0 bg-emerald-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gold-500/40 space-y-5 relative max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-ivory-200 pb-3">
+                <h3 class="text-lg font-extrabold text-emerald-950 flex items-center gap-2">
+                    <span>🕌 إعدادات أذان المغرب والتصفير</span>
+                </h3>
+                <button type="button" id="closeAdminModalBtn" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-xl hover:bg-gray-100 cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="bg-ivory-100 p-3.5 rounded-2xl text-xs text-emerald-900 leading-relaxed border border-gold-500/25">
+                يبدأ اليوم الشرعي الجديد ويُصفّر العدّاد اليومي تلقائياً عند <strong>وقت أذان المغرب</strong>، وتُحفظ حصيلة كل يوم في الأرشيف. كما يتحول التطبيق تلقائياً لـ <strong>ثيم يوم الجمعة</strong> من أذان مغرب الخميس وحتى أذان مغرب الجمعة.
+            </div>
+
+                <div id="adminAuthPanel" class="space-y-2.5 bg-ivory-50 border border-gold-500/25 rounded-2xl p-3.5">
+                    <p class="text-xs font-extrabold text-emerald-950">تسجيل دخول المشرف</p>
+                    <input type="email" id="adminEmailInput" autocomplete="username" placeholder="البريد الإلكتروني لحساب المشرف" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-sm">
+                    <input type="password" id="adminPasswordInput" autocomplete="current-password" placeholder="كلمة مرور حساب المشرف" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-sm">
+                    <button type="button" id="adminLoginBtn" class="w-full py-2.5 rounded-xl bg-emerald-800 text-white font-bold text-sm">دخول المشرف</button>
+                    <button type="button" id="adminLogoutBtn" class="hidden w-full py-2 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold">تسجيل الخروج</button>
+                    <p id="adminAuthHint" class="text-[11px] text-gray-500">استخدم البريد وكلمة المرور اللذين أنشأتهما في Supabase Authentication.</p>
+                </div>
+                <div id="adminControls" class="hidden">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold text-emerald-950 mb-1.5">
+                        وقت أذان المغرب اليومي (ساعة : دقيقة)
+                    </label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <span class="block text-[11px] text-gray-500 mb-1">الساعة (مساءً)</span>
+                            <select id="maghribHourSelect"
+                                class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm font-bold">
+                                <option value="16">4 مساءً (16)</option>
+                                <option value="17" selected>5 مساءً (17)</option>
+                                <option value="18">6 مساءً (18)</option>
+                                <option value="19">7 مساءً (19)</option>
+                                <option value="20">8 مساءً (20)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <span class="block text-[11px] text-gray-500 mb-1">الدقيقة</span>
+                            <select id="maghribMinuteSelect"
+                                class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm font-bold">
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-ivory-50 p-3.5 rounded-2xl border border-gold-500/25 space-y-3">
+                    <p class="text-xs font-extrabold text-emerald-950">خيارات التسبيح المتاحة للمشاركين:</p>
+
+                    <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+                        <div>
+                            <span class="block text-xs font-bold text-emerald-950">تفعيل أزرار الإضافة السريعة (+10، +50، +100)</span>
+                            <span class="block text-[11px] text-gray-500">عند الإيقاف، تُخفى الأزرار السريعة لدى المشاركين</span>
+                        </div>
+                        <input type="checkbox" id="enableQuickAddToggle" checked
+                            class="w-5 h-5 accent-emerald-800 rounded-md cursor-pointer shrink-0">
+                    </label>
+
+                    <div class="border-t border-ivory-200 pt-2.5">
+                        <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+                            <div>
+                                <span class="block text-xs font-bold text-emerald-950">تفعيل خانة إدخال عدد مخصص يدوياً</span>
+                                <span class="block text-[11px] text-gray-500">عند الإيقاف، يُمنع إدخال أرقام كبيرة دفعة واحدة</span>
+                            </div>
+                            <input type="checkbox" id="enableCustomInputToggle" checked
+                                class="w-5 h-5 accent-emerald-800 rounded-md cursor-pointer shrink-0">
+                        </label>
+                    </div>
+                </div>
+
+
+                <button type="button" id="saveScheduleSettingsBtn"
+                    class="w-full py-3 px-4 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm transition-colors cursor-pointer">
+                    حفظ وقت أذان المغرب
+                </button>
+            </div>
+
+            <div class="pt-4 border-t border-ivory-200 space-y-2.5">
+                <p class="text-xs font-extrabold text-red-700">تصفير يدوي فوري (بدء دورة جديدة الآن):</p>
+                <p class="text-[11px] text-gray-500">
+                    يحفظ حصيلة اليوم الحالي في الأرشيف ويبدأ عدّاداً جديداً من الصفر فوراً.
+                </p>
+                <button type="button" id="manualResetNowBtn"
+                    class="w-full py-2.5 px-4 rounded-2xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs transition-colors cursor-pointer">
+                    تصفير عدّاد اليوم الآن وحفظه في الأرشيف
+                </button>
+            </div>
+                </div>
+        </div>
+    </div>
+
+    <div id="toastNotification"
+        class="fixed bottom-5 inset-x-4 max-w-md mx-auto bg-emerald-950 text-white px-4 py-3 rounded-2xl shadow-2xl border border-gold-400/50 flex items-center justify-center text-center text-sm font-bold z-50 translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <span id="toastMessage">تمت الإضافة بنجاح</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./config.js"></script>
+    <script>
+        const STORAGE_KEY = 'salawat_counter_state_v1';
+        const ARABIC_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+        let state = {
+            sessionCount: 0,
+            currentDayTotal: 0,
+            allTimeTotal: 0,
+            cycleId: '',
+            manualOffset: 0,
+            contributions: [],
+            archive: [],
+            config: {
+                maghribHour: 17,
+                maghribMinute: 30,
+                enableQuickAdd: true,
+                enableCustomInput: true
+            }
+        };
+
+        let isFridayPreviewMode = false;
+        let toastTimeout = null;
+
+        // عناصر الواجهة
+        const toggleFridayPreviewBtn = document.getElementById('toggleFridayPreviewBtn');
+        const previewIcon = document.getElementById('previewIcon');
+        const previewBtnText = document.getElementById('previewBtnText');
+        const fridayBannerSection = document.getElementById('fridayBannerSection');
+        const fridayPreviewNotice = document.getElementById('fridayPreviewNotice');
+
+        const openAdminModalBtn = document.getElementById('openAdminModalBtn');
+        const closeAdminModalBtn = document.getElementById('closeAdminModalBtn');
+        const adminModal = document.getElementById('adminModal');
+
+        const currentDayNameBadge = document.getElementById('currentDayNameBadge');
+        const currentIslamicDateLabel = document.getElementById('currentIslamicDateLabel');
+        const dailyTotalDisplay = document.getElementById('dailyTotalDisplay');
+        const allTimeTotalDisplay = document.getElementById('allTimeTotalDisplay');
+        const maghribTimeDisplay = document.getElementById('maghribTimeDisplay');
+        const cdHours = document.getElementById('cdHours');
+        const cdMinutes = document.getElementById('cdMinutes');
+        const cdSeconds = document.getElementById('cdSeconds');
+        const participantsCountDisplay = document.getElementById('participantsCountDisplay');
+
+        const resetSessionBtn = document.getElementById('resetSessionBtn');
+        const mainTasbihBtn = document.getElementById('mainTasbihBtn');
+        const sessionCountDisplay = document.getElementById('sessionCountDisplay');
+        const rippleContainer = document.getElementById('rippleContainer');
+        const quickAddSection = document.getElementById('quickAddSection');
+        const customAmountSection = document.getElementById('customAmountSection');
+        const adminRestrictionNotice = document.getElementById('adminRestrictionNotice');
+        const adminRestrictionText = document.getElementById('adminRestrictionText');
+        const customAmountInput = document.getElementById('customAmountInput');
+        const applyCustomBtn = document.getElementById('applyCustomBtn');
+        const participantNameInput = document.getElementById('participantName');
+        const submitContributionBtn = document.getElementById('submitContributionBtn');
+        const submitBadgeCount = document.getElementById('submitBadgeCount');
+
+        const shareWhatsappBtn = document.getElementById('shareWhatsappBtn');
+        const copyMessageBtn = document.getElementById('copyMessageBtn');
+
+        const tabCurrentDayBtn = document.getElementById('tabCurrentDayBtn');
+        const tabArchiveBtn = document.getElementById('tabArchiveBtn');
+        const archiveCountBadge = document.getElementById('archiveCountBadge');
+        const currentDayPanel = document.getElementById('currentDayPanel');
+        const archivePanel = document.getElementById('archivePanel');
+        const contributionsList = document.getElementById('contributionsList');
+        const archiveList = document.getElementById('archiveList');
+
+        const maghribHourSelect = document.getElementById('maghribHourSelect');
+        const maghribMinuteSelect = document.getElementById('maghribMinuteSelect');
+        const enableQuickAddToggle = document.getElementById('enableQuickAddToggle');
+        const enableCustomInputToggle = document.getElementById('enableCustomInputToggle');
+        const adminEmailInput = document.getElementById('adminEmailInput');
+        const adminPasswordInput = document.getElementById('adminPasswordInput');
+        const adminLoginBtn = document.getElementById('adminLoginBtn');
+        const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+        const adminAuthPanel = document.getElementById('adminAuthPanel');
+        const adminControls = document.getElementById('adminControls');
+        const adminAuthHint = document.getElementById('adminAuthHint');
+        let isSalawatAdmin = false;
+        let adminCycleOffset = 0;
+        const saveScheduleSettingsBtn = document.getElementById('saveScheduleSettingsBtn');
+        const manualResetNowBtn = document.getElementById('manualResetNowBtn');
+
+        const toastNotification = document.getElementById('toastNotification');
+        const toastMessage = document.getElementById('toastMessage');
+
+        function populateMinuteSelect() {
+            maghribMinuteSelect.innerHTML = '';
+            for (let m = 0; m < 60; m++) {
+                const opt = document.createElement('option');
+                opt.value = String(m);
+                opt.textContent = String(m).padStart(2, '0');
+                maghribMinuteSelect.appendChild(opt);
+            }
+        }
+
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toastNotification.classList.remove('translate-y-24', 'opacity-0');
+            toastNotification.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastNotification.classList.remove('translate-y-0', 'opacity-100');
+                toastNotification.classList.add('translate-y-24', 'opacity-0');
+            }, 2600);
+        }
+
+        function formatMaghrib12h(hour24, minute) {
+            const period = hour24 >= 12 ? 'م' : 'ص';
+            const h12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+            return `${h12}:${String(minute).padStart(2, '0')} ${period}`;
+        }
+
+        function getAmmanParts(date = new Date()) {
+            const parts = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Amman', year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+            }).formatToParts(date);
+            const out = {};
+            for (const part of parts) if (part.type !== 'literal') out[part.type] = Number(part.value);
+            return out;
+        }
+
+        function ammanWallTimeToDate(year, month, day, hour, minute) {
+            const target = Date.UTC(year, month - 1, day, hour, minute, 0, 0);
+            let guess = target;
+            for (let i = 0; i < 3; i++) {
+                const p = getAmmanParts(new Date(guess));
+                const represented = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second, 0);
+                guess += target - represented;
+            }
+            return new Date(guess);
+        }
+
+        function getCycleData(now = new Date()) {
+            const h = Number(state.config.maghribHour ?? 17);
+            const m = Number(state.config.maghribMinute ?? 30);
+            const p = getAmmanParts(now);
+            const afterMaghrib = p.hour * 60 + p.minute >= h * 60 + m;
+            const dateUtc = new Date(Date.UTC(p.year, p.month - 1, p.day + (afterMaghrib ? 1 : 0), 12));
+            const y = dateUtc.getUTCFullYear();
+            const mo = String(dateUtc.getUTCMonth() + 1).padStart(2, '0');
+            const d = String(dateUtc.getUTCDate()).padStart(2, '0');
+            const cycleId = `${y}-${mo}-${d}`;
+            const dayName = ARABIC_DAYS[dateUtc.getUTCDay()];
+            let hijriText = '';
+            try {
+                hijriText = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
+                    timeZone: 'Asia/Amman', day: 'numeric', month: 'long', year: 'numeric'
+                }).format(dateUtc);
+            } catch (_) {}
+            const gregorianText = new Intl.DateTimeFormat('ar-JO', {
+                timeZone: 'Asia/Amman', day: 'numeric', month: 'short', year: 'numeric'
+            }).format(dateUtc);
+            const nextDate = afterMaghrib
+                ? new Date(Date.UTC(p.year, p.month - 1, p.day + 1))
+                : new Date(Date.UTC(p.year, p.month - 1, p.day));
+            const nextMaghrib = ammanWallTimeToDate(
+                nextDate.getUTCFullYear(), nextDate.getUTCMonth() + 1, nextDate.getUTCDate(), h, m
+            );
+            return { cycleId, dayName, hijriText, gregorianText, nextMaghrib, isAutoFriday: dateUtc.getUTCDay() === 5 };
+        }
+
+        function archiveCurrentCycleIfNeeded(cycleInfo) {
+            if (!state.cycleId) {
+                state.cycleId = cycleInfo.cycleId;
+                return;
+            }
+            if (state.cycleId !== cycleInfo.cycleId) {
+                if (state.currentDayTotal > 0 || state.contributions.length > 0) {
+                    state.archive.unshift({
+                        cycleId: state.cycleId,
+                        label: currentIslamicDateLabel.textContent || state.cycleId,
+                        total: state.currentDayTotal,
+                        participants: state.contributions.length,
+                        savedAt: new Date().toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' })
+                    });
+                    if (state.archive.length > 30) state.archive = state.archive.slice(0, 30);
+                }
+                state.cycleId = cycleInfo.cycleId;
+                state.currentDayTotal = 0;
+                state.contributions = [];
+            }
+        }
+
+        function saveState() {
+            // لا نخزن المجاميع المشتركة محلياً؛ قاعدة البيانات هي المصدر الوحيد لها.
+            try {
+                const local = {
+                    config: {
+                        enableQuickAdd: state.config.enableQuickAdd,
+                        enableCustomInput: state.config.enableCustomInput
+                    }
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
+            } catch (_) {}
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.config.enableQuickAdd = parsed.config?.enableQuickAdd ?? state.config.enableQuickAdd;
+                    state.config.enableCustomInput = parsed.config?.enableCustomInput ?? state.config.enableCustomInput;
+                }
+            } catch (_) {}
+        }
+
+        // الاتصال بالعداد الجماعي: لا يوضع مفتاح service_role في المتصفح مطلقاً.
+        const SUPABASE_URL = window.SALAWAT_CONFIG?.SUPABASE_URL || '';
+        const SUPABASE_ANON_KEY = window.SALAWAT_CONFIG?.SUPABASE_ANON_KEY || '';
+        const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
+        function getSharedCycleId(now = new Date()) {
+            const base = getCycleData(now).cycleId;
+            return adminCycleOffset > 0 ? `${base}-m${adminCycleOffset}` : base;
+        }
+
+        async function loadSharedSettings() {
+            if (!supabaseClient) return;
+            const { data, error } = await supabaseClient.rpc('get_salawat_settings');
+            if (error) throw error;
+            const row = Array.isArray(data) ? data[0] : data;
+            if (!row) return;
+            state.config.maghribHour = Number(row.maghrib_hour);
+            state.config.maghribMinute = Number(row.maghrib_minute);
+            state.config.enableQuickAdd = Boolean(row.enable_quick_add);
+            state.config.enableCustomInput = Boolean(row.enable_custom_input);
+            adminCycleOffset = Number(row.manual_offset || 0);
+            updateUI();
+        }
+
+        async function refreshAdminStatus() {
+            if (!supabaseClient) return;
+            const { data: sessionData } = await supabaseClient.auth.getSession();
+            const session = sessionData?.session;
+            if (!session) { isSalawatAdmin = false; adminAuthPanel.classList.remove('hidden'); adminControls.classList.add('hidden'); adminLogoutBtn.classList.add('hidden'); return; }
+            const { data, error } = await supabaseClient.rpc('is_salawat_admin');
+            isSalawatAdmin = !error && data === true;
+            adminAuthPanel.classList.toggle('hidden', isSalawatAdmin);
+            adminControls.classList.toggle('hidden', !isSalawatAdmin);
+            adminLogoutBtn.classList.toggle('hidden', !isSalawatAdmin);
+            adminAuthHint.textContent = isSalawatAdmin ? 'تم التحقق من صلاحية حساب المشرف.' : 'هذا الحساب غير مسجل ضمن المشرفين المصرح لهم.';
+            if (!isSalawatAdmin) await supabaseClient.auth.signOut();
+        }
+
+        async function refreshSharedState() {
+            if (!supabaseClient) return;
+            const cycleId = getSharedCycleId();
+            const [{ data: current }, { data: stats }, { data: contributions }, { data: archive }] = await Promise.all([
+                supabaseClient.from('salawat_cycles').select('cycle_id,total,participants').eq('cycle_id', cycleId).maybeSingle(),
+                supabaseClient.from('salawat_stats').select('all_time_total').eq('id', 1).single(),
+                supabaseClient.from('salawat_contributions').select('name,amount,created_at').eq('cycle_id', cycleId).order('created_at', { ascending: false }).limit(60),
+                supabaseClient.from('salawat_cycles').select('cycle_id,total,participants,updated_at').neq('cycle_id', cycleId).order('cycle_id', { ascending: false }).limit(30)
+            ]);
+            state.cycleId = cycleId;
+            state.currentDayTotal = Number(current?.total || 0);
+            state.allTimeTotal = Number(stats?.all_time_total || 0);
+            state.contributions = (contributions || []).map(x => ({
+                name: x.name, amount: Number(x.amount),
+                time: new Date(x.created_at).toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' })
+            }));
+            state.archive = (archive || []).map(x => ({
+                cycleId: x.cycle_id, label: x.cycle_id, total: Number(x.total),
+                participants: Number(x.participants),
+                savedAt: x.updated_at ? new Date(x.updated_at).toLocaleDateString('ar-JO') : ''
+            }));
+            updateUI();
+        }
+
+        function connectRealtime() {
+            if (!supabaseClient) {
+                showToast('أكمل إعداد الاتصال بقاعدة البيانات في ملف config.js');
+                return;
+            }
+            supabaseClient.channel('salawat-shared-live')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'salawat_cycles' }, refreshSharedState)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'salawat_stats' }, refreshSharedState)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'salawat_contributions' }, refreshSharedState)
+                .subscribe();
+            refreshSharedState().catch(() => showToast('تعذر تحميل بيانات العدّاد الجماعي'));
+        }
+
+        function updateFridayTheme(isAutoFriday) {
+            const active = isFridayPreviewMode || isAutoFriday;
+            document.body.classList.toggle('friday-theme', active);
+            fridayBannerSection.classList.toggle('hidden', !active);
+            fridayPreviewNotice.classList.toggle('hidden', !isFridayPreviewMode);
+
+            if (isFridayPreviewMode) {
+                previewIcon.textContent = '↩️';
+                previewBtnText.textContent = 'إنهاء معاينة الجمعة';
+            } else {
+                previewIcon.textContent = '✨';
+                previewBtnText.textContent = 'معاينة ثيم الجمعة';
+            }
+        }
+
+        function updateRestrictionsUI() {
+            const showQuick = Boolean(state.config.enableQuickAdd);
+            const showCustom = Boolean(state.config.enableCustomInput);
+
+            quickAddSection.classList.toggle('hidden', !showQuick);
+            customAmountSection.classList.toggle('hidden', !showCustom);
+
+            if (!showQuick && !showCustom) {
+                adminRestrictionText.textContent = 'تم إيقاف الإضافة السريعة والعدد المخصص مؤقتاً — التسبيح متاح بالضغط المباشر على الزر الدائري 🌿';
+                adminRestrictionNotice.classList.remove('hidden');
+            } else if (!showQuick) {
+                adminRestrictionText.textContent = 'تم إيقاف الإضافة السريعة مؤقتاً من قِبل المشرف — التسبيح متاح بالضغط المباشر على الزر الدائري 🌿';
+                adminRestrictionNotice.classList.remove('hidden');
+            } else if (!showCustom) {
+                adminRestrictionText.textContent = 'تم إيقاف إدخال العدد المخصص مؤقتاً من قِبل المشرف 🌿';
+                adminRestrictionNotice.classList.remove('hidden');
+            } else {
+                adminRestrictionNotice.classList.add('hidden');
+            }
+        }
+
+        function renderLists() {
+            if (!state.contributions.length) {
+                contributionsList.innerHTML = '<div class="text-center py-8 text-gray-400 text-sm">لا توجد مساهمات مسجلة لليوم بعد</div>';
+            } else {
+                contributionsList.innerHTML = state.contributions.map(item => `
+                    <div class="flex items-center justify-between bg-ivory-50 border border-gold-500/20 px-3.5 py-2.5 rounded-2xl text-xs">
+                        <div>
+                            <span class="font-extrabold text-emerald-950">${escapeHtml(item.name)}</span>
+                            <span class="block text-[11px] text-gray-400">${escapeHtml(item.time)}</span>
+                        </div>
+                        <span class="bg-emerald-900 text-gold-300 font-black px-3 py-1 rounded-full tabular-nums">
+                            +${Number(item.amount).toLocaleString('en-US')}
+                        </span>
+                    </div>
+                `).join('');
+            }
+
+            archiveCountBadge.textContent = String(state.archive.length);
+            if (!state.archive.length) {
+                archiveList.innerHTML = '<div class="text-center py-8 text-gray-400 text-sm">لا توجد أيام مؤرشفة سابقة بعد</div>';
+            } else {
+                archiveList.innerHTML = state.archive.map(day => `
+                    <div class="flex items-center justify-between bg-ivory-50 border border-gold-500/20 px-3.5 py-2.5 rounded-2xl text-xs">
+                        <div>
+                            <span class="font-extrabold text-emerald-950">${escapeHtml(day.label)}</span>
+                            <span class="block text-[11px] text-gray-400">المشاركات: ${Number(day.participants || 0)} • ${escapeHtml(day.savedAt || '')}</span>
+                        </div>
+                        <span class="bg-amber-100 text-emerald-950 font-black px-3 py-1 rounded-full tabular-nums">
+                            ${Number(day.total || 0).toLocaleString('en-US')} صلاة
+                        </span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        function updateUI() {
+            const cycleInfo = getCycleData(new Date());
+
+            currentDayNameBadge.textContent = `يوم ${cycleInfo.dayName}`;
+            currentIslamicDateLabel.textContent = cycleInfo.hijriText
+                ? `${cycleInfo.hijriText} • ${cycleInfo.gregorianText}`
+                : cycleInfo.gregorianText;
+
+            dailyTotalDisplay.textContent = Number(state.currentDayTotal).toLocaleString('en-US');
+            allTimeTotalDisplay.textContent = Number(state.allTimeTotal).toLocaleString('en-US');
+            maghribTimeDisplay.textContent = formatMaghrib12h(state.config.maghribHour, state.config.maghribMinute);
+            participantsCountDisplay.textContent = String(state.contributions.length);
+
+            sessionCountDisplay.textContent = Number(state.sessionCount).toLocaleString('en-US');
+            submitBadgeCount.textContent = Number(state.sessionCount).toLocaleString('en-US');
+
+            updateFridayTheme(cycleInfo.isAutoFriday);
+            updateRestrictionsUI();
+            renderLists();
+            updateCountdown(cycleInfo.nextMaghrib);
+        }
+
+        function updateCountdown(targetDate) {
+            const diffMs = Math.max(0, (targetDate || getCycleData(new Date()).nextMaghrib) - new Date());
+            const totalSec = Math.floor(diffMs / 1000);
+            const hrs = Math.floor(totalSec / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+
+            cdHours.textContent = String(hrs).padStart(2, '0');
+            cdMinutes.textContent = String(mins).padStart(2, '0');
+            cdSeconds.textContent = String(secs).padStart(2, '0');
+        }
+
+        function spawnRipple() {
+            const ring = document.createElement('span');
+            ring.className = 'ripple-ring absolute inset-0 rounded-full border-4 border-gold-400';
+            rippleContainer.appendChild(ring);
+            setTimeout(() => ring.remove(), 680);
+        }
+
+        function incrementSession(amount) {
+            const n = Math.floor(Number(amount) || 0);
+            if (n <= 0) return;
+            state.sessionCount += n;
+            sessionCountDisplay.textContent = Number(state.sessionCount).toLocaleString('en-US');
+            submitBadgeCount.textContent = Number(state.sessionCount).toLocaleString('en-US');
+            spawnRipple();
+            saveState();
+        }
+
+        async function openAdminModal() {
+            maghribHourSelect.value = String(state.config.maghribHour ?? 17);
+            maghribMinuteSelect.value = String(state.config.maghribMinute ?? 30);
+            enableQuickAddToggle.checked = Boolean(state.config.enableQuickAdd);
+            enableCustomInputToggle.checked = Boolean(state.config.enableCustomInput);
+            adminPasswordInput.value = '';
+            adminModal.classList.remove('hidden');
+            adminModal.classList.add('flex');
+            await refreshAdminStatus();
+        }
+
+        function closeAdminModal() {
+            adminModal.classList.add('hidden');
+            adminModal.classList.remove('flex');
+        }
+
+        async function signInAdmin() {
+            if (!supabaseClient) { showToast('تعذر الاتصال بقاعدة البيانات'); return; }
+            const email = adminEmailInput.value.trim();
+            const password = adminPasswordInput.value;
+            if (!email || !password) { showToast('أدخل البريد الإلكتروني وكلمة المرور'); return; }
+            adminLoginBtn.disabled = true;
+            try {
+                const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                await refreshAdminStatus();
+                if (isSalawatAdmin) { adminPasswordInput.value = ''; await loadSharedSettings(); showToast('تم تسجيل دخول المشرف بنجاح'); }
+                else showToast('هذا الحساب لا يملك صلاحية المشرف');
+            } catch (e) { console.error(e); showToast('فشل تسجيل الدخول؛ تحقق من البريد وكلمة المرور'); }
+            finally { adminLoginBtn.disabled = false; }
+        }
+
+        adminLoginBtn.addEventListener('click', signInAdmin);
+        adminLogoutBtn.addEventListener('click', async () => {
+            await supabaseClient.auth.signOut();
+            await refreshAdminStatus();
+            showToast('تم تسجيل خروج المشرف');
+        });
+        if (supabaseClient) supabaseClient.auth.onAuthStateChange(() => { setTimeout(() => refreshAdminStatus(), 0); });
+
+        // ربط الأحداث
+        toggleFridayPreviewBtn.addEventListener('click', () => {
+            isFridayPreviewMode = !isFridayPreviewMode;
+            const cycleInfo = getCycleData(new Date());
+            updateFridayTheme(cycleInfo.isAutoFriday);
+        });
+
+        openAdminModalBtn.addEventListener('click', openAdminModal);
+        closeAdminModalBtn.addEventListener('click', closeAdminModal);
+        adminModal.addEventListener('click', (e) => {
+            if (e.target === adminModal) closeAdminModal();
+        });
+
+        mainTasbihBtn.addEventListener('click', () => incrementSession(1));
+
+        resetSessionBtn.addEventListener('click', () => {
+            state.sessionCount = 0;
+            sessionCountDisplay.textContent = '0';
+            submitBadgeCount.textContent = '0';
+            saveState();
+            showToast('تم تصفير عدّادك الشخصي');
+        });
+
+        document.querySelectorAll('.quick-add-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!state.config.enableQuickAdd) return;
+                incrementSession(btn.getAttribute('data-add'));
+            });
+        });
+
+        applyCustomBtn.addEventListener('click', () => {
+            if (!state.config.enableCustomInput) return;
+            const val = parseInt(customAmountInput.value, 10);
+            if (!val || val < 1) {
+                showToast('أدخل عدداً صحيحاً أكبر من صفر');
+                return;
+            }
+            incrementSession(val);
+            customAmountInput.value = '';
+        });
+
+        submitContributionBtn.addEventListener('click', async () => {
+            if (state.sessionCount <= 0) {
+                showToast('أضف صلوات إلى عدّادك أولاً');
+                return;
+            }
+            if (!supabaseClient) {
+                showToast('لم يتم ربط قاعدة البيانات بعد؛ لم تُرسل مشاركتك');
+                return;
+            }
+            const amount = state.sessionCount;
+            const name = (participantNameInput.value.trim() || 'فاعل خير').slice(0, 40);
+            submitContributionBtn.disabled = true;
+            try {
+                const { error } = await supabaseClient.rpc('add_salawat_contribution', {
+                    p_cycle_id: getSharedCycleId(), p_name: name, p_amount: amount
+                });
+                if (error) throw error;
+                state.sessionCount = 0;
+                participantNameInput.value = '';
+                saveState();
+                await refreshSharedState();
+                sessionCountDisplay.textContent = '0';
+                submitBadgeCount.textContent = '0';
+                showToast(`تم إرسال ${amount.toLocaleString('en-US')} صلاة إلى العدّاد الجماعي`);
+            } catch (error) {
+                console.error(error);
+                showToast('تعذر إرسال المشاركة؛ تحقق من الاتصال وحاول مجدداً');
+            } finally {
+                submitContributionBtn.disabled = false;
+            }
+        });
+
+        function buildInviteMessage() {
+            const url = window.location.href;
+            const total = Number(state.currentDayTotal).toLocaleString('en-US');
+            return `اللهم صلِّ وسلم على نبينا محمد ﷺ\nمجموع صلوات اليوم حتى الآن: ${total} صلاة\nشارك معنا في العدّاد من هنا:\n${url}`;
+        }
+
+        shareWhatsappBtn.addEventListener('click', () => {
+            const text = encodeURIComponent(buildInviteMessage());
+            window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+        });
+
+        copyMessageBtn.addEventListener('click', async () => {
+            const msg = buildInviteMessage();
+            try {
+                await navigator.clipboard.writeText(msg);
+                showToast('تم نسخ رسالة الدعوة');
+            } catch (_) {
+                showToast('تعذر النسخ التلقائي في هذا المتصفح');
+            }
+        });
+
+        tabCurrentDayBtn.addEventListener('click', () => {
+            tabCurrentDayBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-xs transition-all cursor-pointer';
+            tabArchiveBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-gray-500 hover:text-emerald-900 transition-all flex items-center justify-center gap-1.5 cursor-pointer';
+            currentDayPanel.classList.remove('hidden');
+            archivePanel.classList.add('hidden');
+        });
+
+        tabArchiveBtn.addEventListener('click', () => {
+            tabArchiveBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer';
+            tabCurrentDayBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-gray-500 hover:text-emerald-900 transition-all cursor-pointer';
+            archivePanel.classList.remove('hidden');
+            currentDayPanel.classList.add('hidden');
+        });
+
+        saveScheduleSettingsBtn.addEventListener('click', async () => {
+            if (!isSalawatAdmin) { showToast('سجّل دخول المشرف أولاً'); return; }
+            saveScheduleSettingsBtn.disabled = true;
+            try {
+                const { error } = await supabaseClient.rpc('admin_save_salawat_settings', {
+                    p_maghrib_hour: parseInt(maghribHourSelect.value, 10),
+                    p_maghrib_minute: parseInt(maghribMinuteSelect.value, 10),
+                    p_enable_quick_add: enableQuickAddToggle.checked,
+                    p_enable_custom_input: enableCustomInputToggle.checked
+                });
+                if (error) throw error;
+                await loadSharedSettings();
+                await refreshSharedState();
+                closeAdminModal();
+                showToast('تم حفظ الإعدادات المشتركة بنجاح');
+            } catch (e) { console.error(e); showToast('تعذر حفظ الإعدادات؛ تحقق من إعداد SQL'); }
+            finally { saveScheduleSettingsBtn.disabled = false; }
+        });
+
+        manualResetNowBtn.addEventListener('click', async () => {
+            if (!isSalawatAdmin) { showToast('سجّل دخول المشرف أولاً'); return; }
+            if (!confirm('هل تريد بدء دورة جديدة الآن مع الاحتفاظ بحصيلة الدورة الحالية في الأرشيف؟')) return;
+            manualResetNowBtn.disabled = true;
+            try {
+                const { data, error } = await supabaseClient.rpc('admin_reset_salawat_cycle');
+                if (error) throw error;
+                adminCycleOffset = Number(data || 0);
+                await refreshSharedState();
+                closeAdminModal();
+                showToast('بدأت دورة جديدة، وحُفظت الدورة السابقة في الأرشيف');
+            } catch (e) { console.error(e); showToast('تعذر التصفير؛ تحقق من صلاحية المشرف وإعداد SQL'); }
+            finally { manualResetNowBtn.disabled = false; }
+        });
+
+        // التشغيل الفوري
+        populateMinuteSelect();
+        loadState();
+        updateUI();
+        loadSharedSettings().then(refreshSharedState).catch(e => { console.error(e); showToast('تعذر تحميل إعدادات الموقع المشتركة'); });
+        connectRealtime();
+        setInterval(() => {
+            const cycleInfo = getCycleData(new Date());
+            updateCountdown(cycleInfo.nextMaghrib);
+            const expectedCycle = getSharedCycleId();
+            if (supabaseClient && state.cycleId !== expectedCycle) refreshSharedState();
+        }, 1000);
+    </script>
+</body>
+</html>
