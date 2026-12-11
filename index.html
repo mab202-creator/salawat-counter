@@ -73,6 +73,13 @@
         .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); border-radius: 9999px; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(200, 150, 46, 0.45); border-radius: 9999px; }
     </style>
+
+    <meta name="theme-color" content="#064E3B">
+    <meta name="description" content="عداد مشترك للمشاركة في الصلاة والسلام على النبي محمد ﷺ">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
 </head>
 <body class="islamic-pattern-normal min-h-screen text-emerald-950 transition-colors duration-500 pb-12 selection:bg-gold-300 selection:text-emerald-950">
 
@@ -1030,5 +1037,14 @@
             if (supabaseClient && state.cycleId !== expectedCycle) refreshSharedState();
         }, 1000);
     </script>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA registration failed:', err));
+        });
+      }
+    </script>
+
 </body>
 </html>
