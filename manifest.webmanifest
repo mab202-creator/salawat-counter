@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "عدّاد الصلاة على النبي ﷺ",
+  "short_name": "عداد الصلاة",
+  "description": "عداد مشترك للصلاة والسلام على النبي محمد ﷺ",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8F5EC",
+  "theme_color": "#064E3B",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
