@@ -1467,12 +1467,12 @@
       protectPage: true,
       autoSendForm: true,
       teacherPhone: '962785876682',
-      formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLScl5Vl3M20dtUjyxUkYoBB2F69wCfH2_3QuG0jeXyL7RMjn3w/viewform',
+      formUrl: 'https://forms.gle/YY3Ea8CQ14CChKM66',
       formEntries: {
-        name: 'entry.2041682015',
-        section: 'entry.1690732405',
-        score: 'entry.1157890252',
-        time: 'entry.1680641054'
+        name: 'entry.XXXXXXXXXX',
+        section: 'entry.XXXXXXXXXX',
+        score: 'entry.XXXXXXXXXX',
+        time: 'entry.XXXXXXXXXX'
       }
     };
 
@@ -1519,7 +1519,7 @@
 
     const N = QUESTIONS.length;
     const QUIZ_SIZE = 15;
-    const KEY = 'fossil-ghg-quiz-v4';
+    const KEY = 'fossil-ghg-quiz-v5';
 
     [4, 5, 6, 7, 8, 9].forEach((i) => { QUESTIONS[i].g = 'fig'; });
     [27, 28].forEach((i) => { QUESTIONS[i].g = 'calc'; });
@@ -1594,7 +1594,6 @@
     function setupPageProtection() {
       if (!CONFIG.protectPage) return;
 
-      // منع القائمة المنبثقة بالزر الأيمن خارج حقول الإدخال
       document.addEventListener('contextmenu', (e) => {
         const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
         if (tag !== 'input' && tag !== 'textarea') {
@@ -1603,7 +1602,6 @@
         }
       });
 
-      // منع اختصارات الفحص وعرض المصدر والنسخ
       document.addEventListener('keydown', (e) => {
         const key = (e.key || '').toLowerCase();
         const ctrlOrMeta = e.ctrlKey || e.metaKey;
@@ -1618,7 +1616,6 @@
         }
       });
 
-      // منع النسخ خارج حقول النتيجة المخصصة
       document.addEventListener('copy', (e) => {
         const activeId = document.activeElement ? document.activeElement.id : '';
         if (activeId !== 'copybox' && activeId !== 't-copybox') {
@@ -1627,7 +1624,6 @@
         }
       });
 
-      // رصد تغيير حجم الإطار المرتبط بفتح أدوات المطور الجانبية
       let prevMismatch = false;
       setInterval(() => {
         const widthDiff = Math.abs(window.outerWidth - window.innerWidth) > 180;
@@ -1903,9 +1899,21 @@
       );
     }
 
+    function hasValidEntries() {
+      const e = CONFIG.formEntries || {};
+      return Boolean(
+        CONFIG.formUrl &&
+        e.name && !e.name.includes('XXXXXXXXXX') &&
+        e.score && !e.score.includes('XXXXXXXXXX')
+      );
+    }
+
     function formResponseUrl() {
       if (!CONFIG.formUrl) return '';
-      return CONFIG.formUrl.replace(/\/viewform(\?.*)?$/, '/formResponse');
+      if (CONFIG.formUrl.includes('/viewform')) {
+        return CONFIG.formUrl.replace(/\/viewform(\?.*)?$/, '/formResponse');
+      }
+      return '';
     }
 
     function buildFormParams() {
@@ -1919,10 +1927,11 @@
     }
 
     function formLink() {
+      if (!CONFIG.formUrl) return '';
+      if (!hasValidEntries()) return CONFIG.formUrl;
       const e = CONFIG.formEntries || {};
       const parts = [];
-      if (!CONFIG.formUrl || !e.name || !e.score) return '';
-      const add = (k, v) => { if (e[k]) parts.push(`${encodeURIComponent(e[k])}=${encodeURIComponent(v)}`); };
+      const add = (k, v) => { if (e[k] && !e[k].includes('XXXXXXXXXX')) parts.push(`${encodeURIComponent(e[k])}=${encodeURIComponent(v)}`); };
       add('name', state.name);
       add('section', state.section || '');
       add('score', String(state.score));
@@ -1935,6 +1944,11 @@
       el.className = 'status';
       if (!CONFIG.formUrl || !CONFIG.autoSendForm) {
         el.textContent = '';
+        return;
+      }
+      if (!hasValidEntries()) {
+        el.classList.add('warn');
+        el.textContent = 'يلزم إدخال أرقام entry الدقيقة في CONFIG.formEntries لتفعيل الإرسال التلقائي للنموذج؛ استخدم البديل اليدوي أو واتساب حالياً.';
         return;
       }
       if (kind === 'sending') {
@@ -1952,10 +1966,9 @@
 
     async function sendFormSilent() {
       if (!isOnline) return;
-      const e = CONFIG.formEntries || {};
       const actionUrl = formResponseUrl();
-      if (!CONFIG.autoSendForm || !actionUrl || !e.name || !e.score || !state || !state.submitted) {
-        setFormStatus('none');
+      if (!CONFIG.autoSendForm || !hasValidEntries() || !actionUrl || !state || !state.submitted) {
+        setFormStatus(hasValidEntries() ? 'none' : 'unconfigured');
         return;
       }
       if (state.formSent) {
@@ -2270,7 +2283,7 @@
       retakeArmed = false;
       $('#reset-btn').textContent = 'إعادة الاختبار';
       setSave(state.saved ? (state.saveState === 'dup' ? 'dup' : 'saved') : 'saving');
-      setFormStatus(state.formSent ? 'sent' : 'sending');
+      setFormStatus(state.formSent ? 'sent' : (hasValidEntries() ? 'sending' : 'unconfigured'));
 
       if (!state.saved) persistResult();
       if (!state.formSent) sendFormSilent();
@@ -2281,7 +2294,7 @@
         saving: 'جارٍ حفظ نتيجتك في لوحة المعلم…',
         saved: 'تم حفظ نتيجتك في لوحة المعلم.',
         dup: 'سُجّلت لك محاولة سابقة في لوحة المعلم، ولن تُستبدل.',
-        off: 'لوحة المعلم الداخلية غير مفعّلة في هذا العرض؛ يُعتمد الإرسال التلقائي أو واتساب.'
+        off: 'لوحة المعلم الداخلية غير مفعّلة في هذا العرض؛ يُعتمد الإرسال عبر واتساب أو النموذج.'
       };
       let t = msg[kind] || '';
       if (kind === 'saved' && state && state.attempts > 1) {
