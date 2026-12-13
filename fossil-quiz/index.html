@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Kufi+Arabic:wght@600;700&display=swap">
 
   <style>
-    /* الأساسيات والتوافق مع الشاشات */
     :root {
       color-scheme: light;
       box-sizing: border-box;
@@ -44,7 +43,6 @@
       display: none !important;
     }
 
-    /* المتغيرات اللونية والخطوط */
     :root {
       --bg: #F2F5F3;
       --surface: #FFFFFF;
@@ -151,7 +149,6 @@
       color-scheme: dark;
     }
 
-    /* التنسيق العام */
     * {
       box-sizing: border-box;
     }
@@ -177,7 +174,6 @@
       z-index: 20;
     }
 
-    /* شريط المعلومات العلوي الثابت */
     .top-strip {
       position: fixed;
       top: env(safe-area-inset-top, 0px);
@@ -258,7 +254,6 @@
       font-weight: 600;
     }
 
-    /* التذييل الثابت للمعلومات */
     .bottom-strip {
       position: fixed;
       bottom: env(safe-area-inset-bottom, 0px);
@@ -399,7 +394,6 @@
       gap: 16px;
     }
 
-    /* الترويسة المزخرفة والإطار الأندلسي */
     #view-start {
       padding-top: 0;
       overflow: hidden;
@@ -477,7 +471,6 @@
       color: var(--head-ink);
     }
 
-    /* فهرس الأسئلة والمحاور وحالة الإجابة */
     .index-box {
       border: 1.5px solid var(--andalus-line);
       background: var(--andalus-tint);
@@ -732,7 +725,6 @@
       min-height: 1.4em;
     }
 
-    /* الشريط العلوي والمؤقت */
     .bar {
       position: sticky;
       top: calc(env(safe-area-inset-top, 0px) + 34px);
@@ -830,7 +822,6 @@
       background: color-mix(in srgb, var(--strata-a) calc((var(--n) - 1 - var(--i)) / (var(--n) - 1) * 100%), var(--strata-b));
     }
 
-    /* المخطط الدائري والأسئلة */
     .group {
       background: color-mix(in srgb, var(--c4) 9%, var(--surface));
       border: 1.5px solid var(--andalus-line);
@@ -1036,7 +1027,6 @@
       min-height: 1.4em;
     }
 
-    /* النتيجة */
     #view-result > .panel {
       background: color-mix(in srgb, var(--accent) 8%, var(--surface));
     }
@@ -1088,7 +1078,6 @@
       font: inherit;
     }
 
-    /* لوحة المعلم */
     .stats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -1213,7 +1202,6 @@
       .score big { font-size: 48px; }
     }
 
-    /* تنسيق الطباعة */
     @media print {
       @page { margin: 14mm; }
       body {
@@ -1272,7 +1260,6 @@
 </head>
 
 <body>
-  <!-- شريط علوي ثابت مع مؤشر الاتصال بالإنترنت -->
   <div class="top-strip" role="region" aria-label="معلومات المادة والمدرس وحالة الاتصال">
     <div class="top-strip-inner">
       <span><b>علوم الأرض والبيئة</b> · الصف الثاني عشر</span>
@@ -1294,7 +1281,6 @@
       <button class="tab" role="tab" id="tab-teacher" type="button">نتائج الطلاب</button>
     </nav>
 
-    <!-- شاشة البداية والترويسة المزخرفة والفهرس -->
     <section id="view-start" class="panel">
       <div class="hero">
         <div class="eyebrow">علوم الأرض والبيئة · الصف الثاني عشر</div>
@@ -1311,7 +1297,6 @@
         </div>
       </div>
 
-      <!-- فهرس أسئلة الاختبار وحالة الإجابة -->
       <div class="index-box" id="question-index" aria-label="فهرس أسئلة الاختبار">
         <div class="index-head">
           <h2>فهرس أسئلة الاختبار</h2>
@@ -1365,7 +1350,6 @@
       <button class="btn" id="start-btn" type="button">ابدأ الاختبار</button>
     </section>
 
-    <!-- شاشة الاختبار -->
     <section id="view-quiz" hidden>
       <div class="bar">
         <div class="bar-row">
@@ -1378,7 +1362,6 @@
         <div class="strata" id="strata"></div>
       </div>
 
-      <!-- فهرس مصغر متجدد أثناء الاختبار -->
       <div class="index-box" id="quiz-live-index" style="margin-top:14px" aria-label="متابعة حالة الأسئلة">
         <div class="index-status-bar">
           <span class="status-chip answered" id="live-answered-count">المجاب عليها: 0</span>
@@ -1404,7 +1387,6 @@
       </div>
     </section>
 
-    <!-- شاشة النتيجة -->
     <section id="view-result" hidden>
       <div class="panel" id="result-offline-panel" hidden>
         <h2 style="font-size:20px;color:var(--bad)">النتيجة غير متاحة حالياً (غير متصل بالإنترنت)</h2>
@@ -1438,7 +1420,6 @@
       </div>
     </section>
 
-    <!-- لوحة المعلم -->
     <section id="view-teacher" hidden>
       <div class="panel">
         <h2 style="font-size:20px">نتائج الطلاب</h2>
@@ -1448,7 +1429,6 @@
     </section>
   </div>
 
-  <!-- تذييل ثابت -->
   <footer class="bottom-strip" aria-label="تذييل الصفحة">
     <div class="bottom-strip-inner">
       <span>الوقود الأحفوري وغازات الدفيئة</span>
@@ -1457,7 +1437,6 @@
   </footer>
 
   <script>
-    /* ---------- إعدادات الاختبار والبيانات ---------- */
     const CONFIG = {
       title: 'اختبار الوقود الأحفوري وغازات الدفيئة',
       durationMin: 15,
@@ -1467,12 +1446,12 @@
       protectPage: true,
       autoSendForm: true,
       teacherPhone: '962785876682',
-      formUrl: 'https://forms.gle/YY3Ea8CQ14CChKM66',
+      formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLScdwX55OxUIEqJtT5TSlT79yqeXKGXZrX6ovg7rl2-Rs5HPGg/viewform',
       formEntries: {
-        name: 'entry.XXXXXXXXXX',
-        section: 'entry.XXXXXXXXXX',
-        score: 'entry.XXXXXXXXXX',
-        time: 'entry.XXXXXXXXXX'
+        name: 'entry.1412412945',
+        section: 'entry.1662916055',
+        score: 'entry.2036298096',
+        time: 'entry.1340817839'
       }
     };
 
@@ -1524,7 +1503,6 @@
     [4, 5, 6, 7, 8, 9].forEach((i) => { QUESTIONS[i].g = 'fig'; });
     [27, 28].forEach((i) => { QUESTIONS[i].g = 'calc'; });
 
-    /* ---------- دوال مساعدة ---------- */
     const $ = (s) => document.querySelector(s);
 
     function h(tag, props, ...children) {
@@ -1584,7 +1562,6 @@
       }
     }
 
-    /* ---------- حماية الصفحة وتصعيب الفحص أو التعديل المباشر ---------- */
     function showLockNotice(msg) {
       const banner = $('#lock-banner');
       banner.textContent = msg;
@@ -1636,7 +1613,6 @@
       }, 1500);
     }
 
-    /* ---------- فحص الاتصال بالإنترنت وإدارة المؤقت عند الانقطاع ---------- */
     let isOnline = navigator.onLine !== false;
     let lastTickTs = Date.now();
 
@@ -1737,7 +1713,6 @@
       }
     }
 
-    /* ---------- ترتيب الأسئلة ---------- */
     function makeOrder() {
       const units = [];
       let i = 0;
@@ -1771,7 +1746,6 @@
       return QUESTIONS[o[pos]].g === 'fig' && (pos === 0 || QUESTIONS[o[pos - 1]].g !== 'fig');
     }
 
-    /* ---------- فهرس أسئلة الاختبار وحالة الإجابة ---------- */
     function renderIndex() {
       const orderList = (state && Array.isArray(state.order) && state.order.length)
         ? state.order
@@ -1853,7 +1827,6 @@
       }
     }
 
-    /* ---------- المخطط البياني وروابط Google Forms ---------- */
     function pieSvg() {
       const NS = 'http://www.w3.org/2000/svg';
       const svg = document.createElementNS(NS, 'svg');
@@ -1997,7 +1970,6 @@
       }
     }
 
-    /* ---------- إدارة الحالة والتنقل ---------- */
     let state = null;
     let timer = null;
     let confirmPending = false;
@@ -2055,7 +2027,6 @@
       else show('start');
     }
 
-    /* ---------- منطق الاختبار ---------- */
     async function startQuiz() {
       const online = await checkInternetConnection();
       if (!online) {
@@ -2235,7 +2206,6 @@
       }
     }
 
-    /* ---------- النتيجة ---------- */
     function resultText() {
       const lines = [
         `نتيجة ${CONFIG.title}`,
@@ -2404,7 +2374,6 @@
       show('start');
     }
 
-    /* ---------- لوحة المعلم ---------- */
     function fmtDate(ts) {
       try {
         return new Date(ts).toLocaleString('en-GB', {
@@ -2550,7 +2519,6 @@
       } catch {}
     }
 
-    /* ---------- التشغيل والتهيئة ---------- */
     setupPageProtection();
 
     $('#f-count').textContent = String(QUIZ_SIZE);
